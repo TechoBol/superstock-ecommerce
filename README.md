@@ -22,24 +22,22 @@ npm run dev
 | Variable | Uso |
 | --- | --- |
 | `VITE_API_URL` | URL del backend (ej. `https://api.superstock.com.bo`) |
-| `VITE_USE_MOCKS` | `true` (por defecto) usa datos de ejemplo en el navegador; `false` llama al backend |
-| `VITE_MAINTENANCE_UNTIL` | Opcional. Hora ISO de regreso que muestra `/mantenimiento` con cuenta regresiva |
+| `VITE_USE_MOCKS` | El catálogo, las sucursales y la configuración **siempre** vienen del backend. `true` (por defecto): cuentas y pedidos se guardan en el navegador mientras el backend no tenga esas rutas (fase 2) · `false`: todo del backend · lista de áreas (`auth,account,orders`) |
+| `VITE_MAINTENANCE_UNTIL` | Opcional, respaldo. El mantenimiento normalmente se activa desde el panel (Tienda online → Configuración) |
 
-### Modo demo (mocks)
+### Cuentas y pedidos en el navegador (hasta la fase 2)
 
-- Cuenta: `carla.rojas@correo.com` / `Superstock1`
-- Los datos se guardan en `localStorage` (`ss-mock-db`). Para reiniciarlos, borra esa clave.
-- El pago QR se confirma solo unos 15 s después de generar el QR. Cada QR vence a los 10 min.
-- Cupones: `BIENVENIDO` (Bs. 50 desde Bs. 300) y `FINDEANO` (5 %).
-- En "Revisa tu correo" aparece un enlace de demo para crear la nueva contraseña.
+- No hay datos de ejemplo: crea una cuenta desde "Crear cuenta". Se guarda en `localStorage` (`ss-local-db`).
+- El pago QR se simula (se confirma solo a los ~15 s). **No publicar así**: en producción usar `VITE_USE_MOCKS=false` cuando existan las rutas de pedidos.
+- No hay cupones hasta la fase 3.
 
 ## Estructura
 
 ```
 src/
   api/          client.js (único fetch: token, JSON, ApiError, logout en 401) y config.js
-  services/     una función por endpoint; cada una elige mock o API según USE_MOCKS
-  mocks/        datos de ejemplo + mocks/api/* (mismas firmas que los servicios)
+  services/     una función por endpoint (catálogo siempre del backend; cuenta y pedidos según USE_MOCKS)
+  mocks/        cuenta y pedidos guardados en el navegador (vacío, sin datos de ejemplo)
   stores/       zustand: auth, cart, favorites, zone, checkout (sessionStorage), ui
   hooks/        useAsync, useCatalogFilters, useCartActions, useCountdown, useReorder…
   constants/    rutas, datos de la tienda, categorías, estados de pedido, facturación
@@ -63,19 +61,28 @@ src/
 - Los filtros del catálogo viven en la URL (`useCatalogFilters`), así se pueden compartir y sirven con atrás/adelante.
 - Alias `@` → `src`.
 
+## Sucursal
+
+Al entrar se pide la ubicación y se elige la sucursal más cercana (`StoreBootstrap`, `branchStore`).
+Si el cliente no da permiso queda la primera; puede cambiarla desde la barra superior.
+Todas las consultas del catálogo envían `?branch=<id>`: el stock, el envío y el retiro son de esa sucursal.
+Los datos de contacto y horario de las pantallas salen de `useStoreInfo()` (sucursal + datos generales).
+
 ## API que espera el frontend
 
 Todas bajo `VITE_API_URL`, en JSON, con `Authorization: Bearer <token>` cuando hay sesión. Los errores deben responder `{ message }`, que se muestra tal cual al cliente.
 
 | Método | Ruta | Notas |
 | --- | --- | --- |
+| GET | `/store/settings` | datos generales + `branches` (sucursales que venden online) |
+| GET | `/store/branches/nearest` | `?lat=&lng=` → `{ branch, distanceKm, delivers }` |
+| GET | `/store/categories` | las **marcas** con productos publicados (la categoría de la tienda es la marca; el filtro `type` es la línea) |
 | GET | `/store/home` | `{ bestSellers }` |
-| GET | `/store/products` | filtros: `category, q, min, max, inStock, onSale, delivery, sort, page, pageSize` y facetas → `{ items, total, categoryTotal, page, pageCount, facets }` |
+| GET | `/store/products` | filtros: `category` (slug de la marca), `type` (línea), `brand`, `q, min, max, inStock, onSale, delivery, sort, page, pageSize` y facetas → `{ items, total, categoryTotal, page, pageCount, facets }` |
 | GET | `/store/products/:slug` | `{ product, related }` |
 | GET | `/store/products/by-slugs` | `?slugs=a,b` (carrito y favoritos) |
 | GET | `/store/suggestions` | `?q=` → `{ terms, categories, products, total }` |
 | POST | `/store/products/:slug/stock-alert` | `{ email }` |
-| GET | `/store/zones` | `[{ id, name, km, covered }]` |
 | POST | `/store/contact` | formulario de contacto → `{ ticket }` |
 | POST | `/store/auth/login` · `/register` | → `{ token, user }` |
 | POST | `/store/auth/recover` · `/reset` | `reset` recibe `{ token, password }` |
@@ -98,5 +105,4 @@ Un pedido puede traer `invoiceUrl` (PDF de la factura) y `delivery.driver`; si v
 ## Pendiente antes de producción
 
 - Revisar con asesoría legal los textos de `src/content/` y los datos de la empresa en `constants/store.js` (NIT, dirección, teléfonos): hoy son los del diseño.
-- Reemplazar las fotos de ejemplo (`image: null`) por las reales y el mapa por uno embebido.
 - Con el backend real, el QR llega como imagen (`payment.image`). Sin ella se dibuja un QR de ejemplo que no sirve para pagar.

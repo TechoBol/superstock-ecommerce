@@ -10,7 +10,7 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { createQr, getPaymentStatus } from "@/services/orderService";
 import { notify } from "@/stores/uiStore";
 import { ROUTES } from "@/constants/routes";
-import { STORE } from "@/constants/store";
+import { useStoreInfo } from "@/hooks/useStoreInfo";
 import { QR_TTL_MINUTES } from "@/constants/orders";
 import { formatBs } from "@/utils/format";
 import { orderTotal, reservedUntil, isToday } from "@/utils/orders";
@@ -77,6 +77,7 @@ export default function PaymentPage() {
 }
 
 function Waiting({ order, payment, onExpire, onNewQr }) {
+  const store = useStoreInfo();
   const { minutes, seconds, done, totalMs } = useCountdown(payment.expiresAt);
   const qrRef = useRef(null);
   const total = orderTotal(order);
@@ -140,7 +141,7 @@ function Waiting({ order, payment, onExpire, onNewQr }) {
         </QrLayout>
         <Help>
           <span>¿Se venció el tiempo? <button type="button" onClick={onNewQr}>Generar un nuevo QR</button></span>
-          <span>¿Problemas con el pago? <a href={STORE.whatsappUrl} target="_blank" rel="noreferrer">Escríbenos por WhatsApp</a></span>
+          <span>¿Problemas con el pago? <a href={store.whatsappUrl} target="_blank" rel="noreferrer">Escríbenos por WhatsApp</a></span>
         </Help>
       </Card>
       <Notice icon={ShieldCheck}>
@@ -151,6 +152,7 @@ function Waiting({ order, payment, onExpire, onNewQr }) {
 }
 
 function Expired({ order, onNewQr, loading, onVerify }) {
+  const store = useStoreInfo();
   const navigate = useNavigate();
   const [verifying, setVerifying] = useState(false);
   const until = reservedUntil(order);
@@ -180,7 +182,7 @@ function Expired({ order, onNewQr, loading, onVerify }) {
           <Text>No pagues de nuevo. A veces el banco tarda unos minutos en avisarnos. Verifica el pago o envíanos tu comprobante y confirmamos tu pedido.</Text>
           <Ctas>
             <Button variant="soft" onClick={verify} loading={verifying}>Ya pagué, verificar pago</Button>
-            <Button variant="ghost" href={`${STORE.whatsappUrl}?text=${encodeURIComponent(`Hola, ya pagué el pedido ${order.code}. Adjunto el comprobante.`)}`}>
+            <Button variant="ghost" href={`${store.whatsappUrl}?text=${encodeURIComponent(`Hola, ya pagué el pedido ${order.code}. Adjunto el comprobante.`)}`}>
               <MessageCircle size={18} aria-hidden="true" />Enviar comprobante por WhatsApp
             </Button>
           </Ctas>
@@ -188,7 +190,7 @@ function Expired({ order, onNewQr, loading, onVerify }) {
       </Card>
       {order.delivery?.method === "home" && (
         <Notice icon={Store}>
-          ¿Prefieres pagar en la tienda? <a href={`${STORE.whatsappUrl}?text=${encodeURIComponent(`Hola, quiero cambiar el pedido ${order.code} a retiro en tienda.`)}`} target="_blank" rel="noreferrer">Escríbenos</a> y lo cambiamos a retiro: pagas con QR en caja al recoger.
+          ¿Prefieres pagar en la tienda? <a href={`${store.whatsappUrl}?text=${encodeURIComponent(`Hola, quiero cambiar el pedido ${order.code} a retiro en tienda.`)}`} target="_blank" rel="noreferrer">Escríbenos</a> y lo cambiamos a retiro: pagas con QR en caja al recoger.
         </Notice>
       )}
     </PaymentShell>

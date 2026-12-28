@@ -14,7 +14,7 @@ import { useAuthStore } from "@/stores/authStore";
 import { useFavoritesStore } from "@/stores/favoritesStore";
 import { ORDER_FILTERS, ORDER_STATUS } from "@/constants/orders";
 import { ROUTES } from "@/constants/routes";
-import { STORE } from "@/constants/store";
+import { useStoreInfo } from "@/hooks/useStoreInfo";
 import { formatBs, pluralize } from "@/utils/format";
 import { orderTotal } from "@/utils/orders";
 import { slotLabel } from "@/utils/slots";
@@ -58,6 +58,7 @@ export default function AccountHomePage() {
 }
 
 function ActiveOrder({ order }) {
+  const store = useStoreInfo();
   const status = ORDER_STATUS[order.status];
   const names = order.items.map((i) => i.name);
   const summary = names.length > 2 ? `${names.slice(0, 2).join(", ")} y ${names.length - 2} más` : names.join(" y ");
@@ -83,7 +84,7 @@ function ActiveOrder({ order }) {
           <Button variant="light" to={ROUTES.order(order.code)}>Seguir mi pedido</Button>
         )}
         {d.driver && order.status === "shipping" && (
-          <Button variant="outline" onDark href={`${STORE.whatsappUrl}?text=${encodeURIComponent(`Hola, soy cliente del pedido ${order.code}.`)}`}>Escribir al repartidor</Button>
+          <Button variant="outline" onDark href={`${store.whatsappUrl}?text=${encodeURIComponent(`Hola, soy cliente del pedido ${order.code}.`)}`}>Escribir al repartidor</Button>
         )}
       </Ctas>
     </Active>

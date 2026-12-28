@@ -1,7 +1,7 @@
 import { useState } from "react";
 import styled from "styled-components";
 import { useNavigate, useParams } from "react-router-dom";
-import { Expand, PackageCheck, Truck, Store, QrCode, ShieldCheck, MessageSquareText } from "lucide-react";
+import { Expand, PackageCheck, Truck, Store, QrCode, ShieldCheck, MessageSquareText, FileText } from "lucide-react";
 import { Main } from "@/components/ui/Layout";
 import { Breadcrumbs, Tabs } from "@/components/ui/Navigation";
 import { SectionTitle } from "@/components/ui/Typography";
@@ -19,11 +19,10 @@ import { useAsync } from "@/hooks/useAsync";
 import { useCartActions } from "@/hooks/useCartActions";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { getProduct } from "@/services/catalogService";
-import { useZoneStore } from "@/stores/zoneStore";
 import { useUiStore } from "@/stores/uiStore";
-import { getCategory } from "@/constants/categories";
+import { useCategory } from "@/hooks/useCategories";
 import { ROUTES } from "@/constants/routes";
-import { STORE } from "@/constants/store";
+import { useStoreInfo } from "@/hooks/useStoreInfo";
 import { formatBs } from "@/utils/format";
 import NotFoundPage from "@/pages/errors/NotFoundPage";
 
@@ -37,11 +36,11 @@ export default function ProductPage() {
 }
 
 function ProductDetail({ product, related }) {
+  const store = useStoreInfo();
   useDocumentTitle(product.name);
   const navigate = useNavigate();
   const { addToCart } = useCartActions();
-  const zone = useZoneStore((s) => s.zone);
-  const openZonePicker = useUiStore((s) => s.openZonePicker);
+  const openBranchPicker = useUiStore((s) => s.openBranchPicker);
   const [variant, setVariant] = useState(product.variants?.[0] ?? null);
   const [qty, setQty] = useState(1);
   const [photo, setPhoto] = useState(0);
@@ -49,9 +48,13 @@ function ProductDetail({ product, related }) {
   const [tab, setTab] = useState("desc");
   const [added, setAdded] = useState(false);
 
-  const category = getCategory(product.category);
+  const category = useCategory(product.category);
   const price = variant?.price ?? product.price;
-  const soldOut = product.stock <= 0;
+  // Con variantes del backend cada una es un producto con su propio stock
+  const stock = variant?.stock ?? product.stock;
+  const soldOut = stock <= 0;
+  // Fotos reales (backend) o solo etiquetas (demo)
+  const photoUrl = product.images?.[photo]?.url ?? product.image;
 
   const add = () => {
     addToCart(product, { variant, qty });
@@ -76,21 +79,21 @@ function ProductDetail({ product, related }) {
       <Top>
         <Gallery>
           <MainPhoto>
-            <Picture src={product.image} ratio="1 / 1" radius="3xl" label={`${product.gallery[photo]} · ${product.name}`} />
+            <Picture src={photoUrl} ratio="1 / 1" radius="3xl" label={`${product.gallery[photo]} · ${product.name}`} />
             {product.badge && <PhotoBadge>{product.badge}</PhotoBadge>}
             <ZoomButton type="button" onClick={() => setZoom(true)}><Expand size={18} aria-hidden="true" />Ampliar</ZoomButton>
           </MainPhoto>
           <Thumbs>
             {product.gallery.map((label, i) => (
-              <Thumb key={label} type="button" aria-label={`Ver ${label}`} aria-pressed={i === photo} $active={i === photo} onClick={() => setPhoto(i)}>
-                <Picture ratio="1 / 1" radius="0" label={label} />
+              <Thumb key={`${i}-${label}`} type="button" aria-label={`Ver ${label}`} aria-pressed={i === photo} $active={i === photo} onClick={() => setPhoto(i)}>
+                <Picture src={product.images?.[i]?.url} ratio="1 / 1" radius="0" label={label} />
               </Thumb>
             ))}
           </Thumbs>
         </Gallery>
 
         <Info>
-          <Brand>{product.brand} · {category?.longName ?? category?.name}</Brand>
+          <Brand>{[product.brand, product.type].filter(Boolean).join(" · ")}</Brand>
           <Name>{product.name}</Name>
           <Code>Código: {product.code}</Code>
           <PriceRow>
@@ -98,6 +101,11 @@ function ProductDetail({ product, related }) {
             <span>por unidad</span>
           </PriceRow>
           <Small>Precio con factura incluida</Small>
+          {product.offer && !variant && (
+            <OfferNote>
+              {product.offer.name} · hasta el {new Date(product.offer.endsAt).toLocaleDateString("es-BO", { day: "numeric", month: "long" })}
+            </OfferNote>
+          )}
 
           {product.variants && (
             <Variants>
@@ -117,18 +125,22 @@ function ProductDetail({ product, related }) {
             <div>
               {soldOut ? (
                 <>
-                  <b>Agotado por ahora</b><br />
-                  <span>Te avisamos por correo apenas vuelva a la tienda.</span>
+                  <b>Agotado en {store.branchName ?? "esta sucursal"}</b><br />
+                  {product.stockElsewhere > 0 ? (
+                    <span>Hay stock en otra sucursal. <LinkButton onClick={openBranchPicker}>Cambiar sucursal</LinkButton></span>
+                  ) : (
+                    <span>Te avisamos por correo apenas vuelva a la tienda.</span>
+                  )}
                 </>
               ) : (
                 <>
-                  <b>En stock · {product.stock} {product.stock === 1 ? "unidad" : "unidades"}</b><br />
+                  <b>En stock · {stock} {stock === 1 ? "unidad" : "unidades"}</b><br />
                   <span>
                     {product.heavy
                       ? "Equipo pesado: coordinamos el día de entrega por WhatsApp. "
-                      : `Pide antes de las ${STORE.cutoffHour} y te llega hoy en ${zone?.name ?? "tu zona"} (hasta ${STORE.shippingRadiusKm} km). `}
+                      : `Pide antes de las ${store.cutoffHour} y te llega hoy desde ${store.branchName ?? "la sucursal"} (hasta ${store.shippingRadiusKm} km). `}
                   </span>
-                  <LinkButton onClick={openZonePicker}>Cambiar zona</LinkButton>
+                  <LinkButton onClick={openBranchPicker}>Cambiar sucursal</LinkButton>
                 </>
               )}
             </div>
@@ -138,7 +150,7 @@ function ProductDetail({ product, related }) {
             <QtyBlock>
               <b>Cantidad</b>
               <div>
-                <QtyStepper size="lg" value={qty} max={product.stock} onChange={(n) => { setQty(n); setAdded(false); }} />
+                <QtyStepper size="lg" value={qty} max={stock} onChange={(n) => { setQty(n); setAdded(false); }} />
                 <span>Total: <b>{formatBs(price * qty)}</b></span>
               </div>
             </QtyBlock>
@@ -157,8 +169,8 @@ function ProductDetail({ product, related }) {
           </Ctas>
 
           <Perks>
-            <li><Truck size={20} aria-hidden="true" />Envío a domicilio hasta {STORE.shippingRadiusKm} km</li>
-            <li><Store size={20} aria-hidden="true" />Retiro gratis en tienda en {STORE.pickupReadyHours} horas</li>
+            <li><Truck size={20} aria-hidden="true" />Envío a domicilio hasta {store.shippingRadiusKm} km</li>
+            <li><Store size={20} aria-hidden="true" />Retiro gratis en tienda en {store.pickupReadyHours} horas</li>
             <li><QrCode size={20} aria-hidden="true" />Paga con QR desde la app de tu banco</li>
             <li><ShieldCheck size={20} aria-hidden="true" />Garantía de 1 año</li>
           </Perks>
@@ -190,6 +202,12 @@ function ProductDetail({ product, related }) {
                 <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
               ))}
             </Specs>
+            {product.datasheet && (
+              <Datasheet href={product.datasheet} target="_blank" rel="noreferrer">
+                <FileText size={18} aria-hidden="true" />
+                Descargar ficha técnica (PDF)
+              </Datasheet>
+            )}
           </div>
         </Details>
       ) : (
@@ -214,7 +232,7 @@ function ProductDetail({ product, related }) {
           <CloseButton onClick={() => setZoom(false)} />
         </OverlayHeader>
         <ZoomBody>
-          <Picture src={product.image} ratio="4 / 3" radius="xl" label={`${product.gallery[photo]} · ${product.name}`} />
+          <Picture src={photoUrl} ratio="4 / 3" radius="xl" label={`${product.gallery[photo]} · ${product.name}`} />
         </ZoomBody>
       </Modal>
     </Main>
@@ -253,6 +271,11 @@ const Thumb = styled.button`
   font-size: 0.8125rem;
 `;
 const Info = styled.div`flex: 1 1 27.5rem; min-width: 0;`;
+const OfferNote = styled.p`
+  margin-top: 0.5rem;
+  font-size: 0.875rem; font-weight: 600;
+  color: ${({ theme }) => theme.colors.primary};
+`;
 const Brand = styled.p`font-size: 0.875rem; font-weight: 600; color: ${({ theme }) => theme.colors.primary};`;
 const Name = styled.h1`
   margin-top: 0.5rem;
@@ -322,3 +345,14 @@ const RelatedHead = styled.div`
   margin-bottom: 2rem;
 `;
 const ZoomBody = styled.div`padding: 1.5rem; font-size: 1rem;`;
+
+const Datasheet = styled.a`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  font-weight: 600;
+  color: ${({ theme }) => theme.colors.primary};
+  text-decoration: none;
+  &:hover { text-decoration: underline; }
+`;

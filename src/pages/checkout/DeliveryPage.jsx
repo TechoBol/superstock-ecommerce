@@ -1,39 +1,33 @@
 import { useState } from "react";
 import styled from "styled-components";
 import { useNavigate } from "react-router-dom";
-import { MapPin, Clock, Store, TriangleAlert } from "lucide-react";
+import { Clock, Store, TriangleAlert } from "lucide-react";
 import { Button, LinkButton, TextLink } from "@/components/ui/Button";
-import { Input, Select, Textarea, Field, FormGrid, CheckRow, RadioCard } from "@/components/ui/Form";
+import { Input, Textarea, Field, FormGrid, CheckRow, RadioCard } from "@/components/ui/Form";
 import { Notice, Spinner } from "@/components/ui/Feedback";
-import { Picture } from "@/components/ui/Picture";
 import { useAsync } from "@/hooks/useAsync";
 import { useCheckoutTotals } from "@/hooks/useCheckoutTotals";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { addressService } from "@/services/accountService";
-import { getZones } from "@/services/catalogService";
 import { useAuthStore } from "@/stores/authStore";
 import { useCartStore } from "@/stores/cartStore";
 import { useCheckoutStore } from "@/stores/checkoutStore";
-import { useZoneStore } from "@/stores/zoneStore";
 import { ROUTES } from "@/constants/routes";
-import { STORE } from "@/constants/store";
+import { useStoreInfo } from "@/hooks/useStoreInfo";
 import { deliverySlots, slotLabel } from "@/utils/slots";
-import { formatBs } from "@/utils/format";
 import { isPhone, isNitOrCi } from "@/utils/validators";
 import { CheckoutShell, Block, Actions } from "./CheckoutShell";
 
 export default function DeliveryPage() {
+  const store = useStoreInfo();
   useDocumentTitle("Entrega");
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
   const setDeliveryMethod = useCartStore((s) => s.setDeliveryMethod);
   const { method, zoneCovered, heavy } = useCheckoutTotals();
-  const zone = useZoneStore((s) => s.zone);
-  const setZone = useZoneStore((s) => s.setZone);
   const ck = useCheckoutStore();
 
-  const { data: zones } = useAsync(getZones, []);
   const { data: saved, loading: loadingSaved } = useAsync(() => (user ? addressService.list() : Promise.resolve([])), [user?.id]);
 
   // Valores iniciales: datos de la sesión y la dirección principal
@@ -47,10 +41,6 @@ export default function DeliveryPage() {
   const slot = ck.slot ?? (heavy ? null : slots[0]);
   const [errors, setErrors] = useState({});
 
-  const newZone = zones?.find((z) => z.name === ck.newAddress.zone);
-  const selectedZoneName = usingNew ? ck.newAddress.zone || zone?.name : saved?.find((a) => a.id === addressId)?.zone;
-  const selectedZone = zones?.find((z) => z.name === selectedZoneName);
-
   const validate = () => {
     const e = {};
     if (!contact.name.trim()) e.name = "Escribe tu nombre.";
@@ -58,8 +48,7 @@ export default function DeliveryPage() {
     if (method === "home") {
       if (usingNew) {
         if (!ck.newAddress.street.trim()) e.street = "Escribe la calle y el número.";
-        if (!ck.newAddress.zone) e.zone = "Elige tu zona.";
-        else if (newZone && !newZone.covered) e.zone = `No llegamos a ${newZone.name}. Elige retiro en tienda.`;
+        if (!ck.newAddress.zone.trim()) e.zone = "Escribe tu zona o barrio.";
       }
       if (!heavy && !slot) e.slot = "Elige cuándo te lo llevamos.";
     } else {
@@ -76,7 +65,6 @@ export default function DeliveryPage() {
       return;
     }
     ck.update({ contact, addressId: usingNew ? "new" : addressId, slot: method === "home" && !heavy ? slot : null });
-    if (usingNew && selectedZone) setZone(selectedZone);
     navigate(ROUTES.checkoutBilling);
   };
 
@@ -99,8 +87,8 @@ export default function DeliveryPage() {
 
       <Block title="¿Cómo lo recibes?">
         <Choices>
-          <RadioCard name="metodo" checked={method === "home"} disabled={!zoneCovered} onChange={() => setDeliveryMethod("home")} title="Envío a domicilio" text={zoneCovered ? `Hasta ${STORE.shippingRadiusKm} km de la tienda` : `No llegamos a ${zone?.name}`} aside={formatBs(STORE.shippingCost)} />
-          <RadioCard name="metodo" checked={method === "pickup"} onChange={() => setDeliveryMethod("pickup")} title="Retiro en tienda" text={`Listo en ${STORE.pickupReadyHours} horas`} aside="Gratis" />
+          <RadioCard name="metodo" checked={method === "home"} disabled={!zoneCovered} onChange={() => setDeliveryMethod("home")} title="Envío a domicilio" text={!zoneCovered ? `Estás a ${store.distanceKm} km: enviamos hasta ${store.shippingRadiusKm} km` : store.distanceKm != null ? `Estás a ${store.distanceKm} km de ${store.branchName ?? "la sucursal"}` : `Según la distancia, hasta ${store.shippingRadiusKm} km`} aside={store.shippingLabel} />
+          <RadioCard name="metodo" checked={method === "pickup"} onChange={() => setDeliveryMethod("pickup")} title="Retiro en tienda" text={`Listo en ${store.pickupReadyHours} horas`} aside="Gratis" />
         </Choices>
       </Block>
 
@@ -123,12 +111,7 @@ export default function DeliveryPage() {
                     {(p) => <Input {...p} autoComplete="street-address" placeholder="Ej. Calle Jordán 456" value={ck.newAddress.street} onChange={(e) => ck.updateIn("newAddress", { street: e.target.value })} />}
                   </Field>
                   <Field label="Zona" error={errors.zone}>
-                    {(p) => (
-                      <Select {...p} value={ck.newAddress.zone} onChange={(e) => ck.updateIn("newAddress", { zone: e.target.value })}>
-                        <option value="">Elige tu municipio</option>
-                        {zones?.map((z) => <option key={z.id} value={z.name}>{z.name}{z.covered ? "" : " (sin envío)"}</option>)}
-                      </Select>
-                    )}
+                    {(p) => <Input {...p} placeholder="Ej. Cala Cala" value={ck.newAddress.zone} onChange={(e) => ck.updateIn("newAddress", { zone: e.target.value })} />}
                   </Field>
                   <Field label="Nombre para la dirección" optional>
                     {(p) => <Input {...p} placeholder="Casa, Obra, Oficina…" value={ck.newAddress.alias} onChange={(e) => ck.updateIn("newAddress", { alias: e.target.value })} />}
@@ -137,10 +120,6 @@ export default function DeliveryPage() {
                     {(p) => <Textarea {...p} rows={2} value={ck.newAddress.reference} onChange={(e) => ck.updateIn("newAddress", { reference: e.target.value })} />}
                   </Field>
                 </FormGrid>
-                <MapBox>
-                  <Picture ratio="16 / 6" radius="lg" label="Mapa: mueve el pin a tu puerta" />
-                  <MapPin size={28} aria-hidden="true" />
-                </MapBox>
                 {user && (
                   <CheckRow>
                     <input type="checkbox" checked={ck.newAddress.save} onChange={(e) => ck.updateIn("newAddress", { save: e.target.checked })} />
@@ -148,9 +127,6 @@ export default function DeliveryPage() {
                   </CheckRow>
                 )}
               </NewAddress>
-            )}
-            {selectedZone?.covered && (
-              <Notice tone="success">{selectedZone.name} está dentro de nuestra zona de envío ({selectedZone.km} km de la tienda).</Notice>
             )}
           </Block>
 
@@ -179,11 +155,11 @@ export default function DeliveryPage() {
           <StoreCard>
             <Store size={22} aria-hidden="true" />
             <div>
-              <b>SuperStock · {STORE.address}</b>
-              <span>{STORE.hours}</span>
+              <b>SuperStock · {store.address}</b>
+              <span>{store.hours}</span>
             </div>
           </StoreCard>
-          <Notice>Te avisamos por WhatsApp cuando esté listo, normalmente en {STORE.pickupReadyHours} horas. Lo guardamos 7 días.</Notice>
+          <Notice>Te avisamos por WhatsApp cuando esté listo, normalmente en {store.pickupReadyHours} horas. Lo guardamos 7 días.</Notice>
           <FormGrid>
             <Field label="¿Quién recoge?" hint="Si eres tú, déjalo así." error={errors.pickupName}>
               {(p) => <Input {...p} value={ck.pickup.name || contact.name} onChange={(e) => ck.updateIn("pickup", { name: e.target.value })} />}
@@ -209,10 +185,6 @@ const Choices = styled.div`
   grid-template-columns: ${({ $column }) => ($column ? "1fr" : "repeat(auto-fit, minmax(15rem, 1fr))")};
 `;
 const NewAddress = styled.div`display: flex; flex-direction: column; gap: 1rem; margin-top: 0.25rem;`;
-const MapBox = styled.div`
-  position: relative; font-size: 0.875rem;
-  > svg { position: absolute; left: 50%; top: 35%; transform: translate(-50%, -50%); color: ${({ theme }) => theme.colors.primary}; }
-`;
 const SlotGrid = styled.div`display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.75rem;`;
 const SlotButton = styled.button`
   display: flex; align-items: center; gap: 0.625rem;

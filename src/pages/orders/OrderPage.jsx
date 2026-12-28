@@ -20,7 +20,7 @@ import { notify } from "@/stores/uiStore";
 import { docLabel } from "@/constants/billing";
 import { ORDER_STATUS } from "@/constants/orders";
 import { ROUTES } from "@/constants/routes";
-import { STORE } from "@/constants/store";
+import { useStoreInfo } from "@/hooks/useStoreInfo";
 import { longDate } from "@/utils/format";
 import { orderTotals } from "@/utils/orders";
 import { slotLabel } from "@/utils/slots";
@@ -35,6 +35,7 @@ export default function OrderPage() {
 }
 
 function OrderDetail({ order, onChange }) {
+  const store = useStoreInfo();
   const loggedIn = useIsLoggedIn();
   const { reorder, loading: reordering } = useReorder();
   const [confirmCancel, setConfirmCancel] = useState(false);
@@ -42,7 +43,7 @@ function OrderDetail({ order, onChange }) {
   const status = ORDER_STATUS[order.status];
   const d = order.delivery ?? {};
   const pickup = d.method === "pickup";
-  const wa = (msg) => `${STORE.whatsappUrl}?text=${encodeURIComponent(msg)}`;
+  const wa = (msg) => `${store.whatsappUrl}?text=${encodeURIComponent(msg)}`;
 
   const cancel = async () => {
     setCancelling(true);
@@ -92,7 +93,7 @@ function OrderDetail({ order, onChange }) {
                     {order.status === "pending_payment"
                       ? order.note ?? "Cuando confirmemos tu pago"
                       : pickup
-                        ? `En la tienda, ${STORE.hours.toLowerCase()}`
+                        ? `En la tienda${store.hours ? `, ${store.hours.toLowerCase()}` : ""}`
                         : d.slot
                           ? slotLabel(d.slot)
                           : "Coordinamos el día por WhatsApp"}
@@ -119,10 +120,10 @@ function OrderDetail({ order, onChange }) {
           <AsideBlock>
             <h2>Entrega</h2>
             {pickup ? (
-              <p>Retiro en tienda · {STORE.address}{d.pickup?.name ? <><br />Recoge: {d.pickup.name}</> : null}</p>
+              <p>Retiro en tienda · {store.address}{d.pickup?.name ? <><br />Recoge: {d.pickup.name}</> : null}</p>
             ) : (
               <p>
-                {d.address?.alias ? `${d.address.alias} · ` : ""}{d.address?.street}, {d.address?.zone}, Cochabamba
+                {d.address?.alias ? `${d.address.alias} · ` : ""}{[d.address?.street, d.address?.zone].filter(Boolean).join(", ")}
                 {d.address?.receiver && <><br />Recibe: {d.address.receiver}{d.address.phone ? ` · ${d.address.phone}` : ""}</>}
               </p>
             )}

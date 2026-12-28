@@ -4,7 +4,7 @@ import { OrderSummary } from "@/components/order/OrderSummary";
 import { ORDER_STATUS } from "@/constants/orders";
 import { orderTotals } from "@/utils/orders";
 import { slotLabel } from "@/utils/slots";
-import { STORE } from "@/constants/store";
+import { useStoreInfo } from "@/hooks/useStoreInfo";
 
 /** Cabecera (ícono + título + "Pedido SS-x · estado") y resumen del pedido al lado. */
 export function PaymentShell({ order, icon: Icon, tone = "info", title, statusLabel, children }) {
@@ -24,11 +24,12 @@ export function PaymentShell({ order, icon: Icon, tone = "info", title, statusLa
 }
 
 export function DeliveryLine({ order }) {
+  const store = useStoreInfo();
   const d = order.delivery ?? {};
   return (
     <Delivery>
       {d.method === "pickup" ? (
-        <><b>Retiro en tienda</b><span>{STORE.address}</span></>
+        <><b>Retiro en tienda</b><span>{store.address}</span></>
       ) : (
         <>
           <b>Entrega: {d.slot ? slotLabel(d.slot) : "coordinamos por WhatsApp"}</b>

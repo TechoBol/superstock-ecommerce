@@ -1,16 +1,14 @@
 import styled from "styled-components";
 import { Link } from "react-router-dom";
 import { ROUTES } from "@/constants/routes";
-import { STORE } from "@/constants/store";
+import { useStoreInfo } from "@/hooks/useStoreInfo";
 import { Container } from "@/components/ui/Layout";
 
 const COLUMNS = [
   {
     title: "Tienda",
     links: [
-      { to: ROUTES.category("herramientas"), label: "Herramientas" },
-      { to: ROUTES.category("bombas-de-agua"), label: "Bombas de agua" },
-      { to: ROUTES.category("fumigacion"), label: "Fumigadoras" },
+      { to: ROUTES.search(""), label: "Todos los productos" },
       { to: ROUTES.offers, label: "Ofertas" },
     ],
   },
@@ -27,6 +25,7 @@ const COLUMNS = [
 
 /** Pie completo de la tienda. */
 export function Footer() {
+  const store = useStoreInfo();
   return (
     <Foot>
       <Container>
@@ -46,20 +45,20 @@ export function Footer() {
           <div>
             <ColTitle>Contacto</ColTitle>
             <Links as="div">
-              <a href={STORE.whatsappUrl} target="_blank" rel="noreferrer">WhatsApp {STORE.whatsapp}</a>
-              <span>{STORE.hours}</span>
-              <a href={`mailto:${STORE.email}`}>{STORE.email}</a>
+              {store.whatsapp && <a href={store.whatsappUrl} target="_blank" rel="noreferrer">WhatsApp {store.whatsapp}</a>}
+              {store.hours && <span>{store.hours}</span>}
+              {store.email && <a href={`mailto:${store.email}`}>{store.email}</a>}
               <Strong to={ROUTES.contact}>Contacto y tienda ›</Strong>
             </Links>
           </div>
         </Grid>
         <Bottom>
-          <span>© {new Date().getFullYear()} SuperStock. Todos los derechos reservados.</span>
+          <span>© {new Date().getFullYear()} {store.name}. Todos los derechos reservados.</span>
           <BottomLinks>
             <Link to={ROUTES.terms}>Términos y condiciones</Link>
             <Link to={ROUTES.privacy}>Privacidad</Link>
             <Link to={ROUTES.returns}>Devoluciones y garantías</Link>
-            <span>{STORE.city}</span>
+            <span>{store.city}</span>
           </BottomLinks>
         </Bottom>
       </Container>
@@ -124,13 +123,14 @@ const BottomLinks = styled.span`
 
 /** Pie corto (login, checkout y pago). */
 export function SlimFooter({ variant = "auth" }) {
+  const store = useStoreInfo();
   return (
     <SlimFoot $spaced={variant === "checkout"}>
       <Container>
         <SlimRow>
-          <span>© {new Date().getFullYear()} SuperStock · {variant === "checkout" ? STORE.city : "Bolivia"}</span>
+          <span>© {new Date().getFullYear()} {store.name} · {(variant === "checkout" && store.city) || "Bolivia"}</span>
           <BottomLinks>
-            {variant === "checkout" && <span>¿Dudas? WhatsApp {STORE.whatsapp}</span>}
+            {variant === "checkout" && store.whatsapp && <span>¿Dudas? WhatsApp {store.whatsapp}</span>}
             <Link to={ROUTES.terms}>Términos y condiciones</Link>
             {variant === "checkout" ? <Link to={ROUTES.returns}>Política de devoluciones</Link> : <Link to={ROUTES.privacy}>Política de privacidad</Link>}
             {variant !== "checkout" && <Link to={ROUTES.contact}>Ayuda</Link>}

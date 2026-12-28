@@ -39,7 +39,7 @@ export function TotalsTable({ totals, shippingLabel }) {
   return (
     <Totals>
       <div><span>Subtotal ({totals.units} {totals.units === 1 ? "unidad" : "unidades"})</span><span>{formatBs(totals.subtotal)}</span></div>
-      <div><span>Envío</span><span>{shippingLabel ?? (totals.shipping ? formatBs(totals.shipping) : "Gratis")}</span></div>
+      <div><span>Envío</span><span>{shippingLabel ?? (totals.shippingPending ? "Según distancia" : totals.shipping ? formatBs(totals.shipping) : "Gratis")}</span></div>
       {totals.discount > 0 && <div><span>Descuento</span><span>− {formatBs(totals.discount)}</span></div>}
       <Total><span>Total</span><span>{formatBs(totals.total)}</span></Total>
     </Totals>

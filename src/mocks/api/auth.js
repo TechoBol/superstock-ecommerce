@@ -22,7 +22,7 @@ export async function register({ firstName, lastName, email, phone, password }) 
     throw new ApiError("Ya existe una cuenta con ese correo. Inicia sesión o recupera tu contraseña.", 409);
   }
   const user = {
-    id: Math.max(...data.users.map((u) => u.id)) + 1,
+    id: Math.max(0, ...data.users.map((u) => u.id)) + 1,
     firstName, lastName, email: email.trim(), phone, password,
     emailVerified: false, ci: "", birthDate: "", customerSince: new Date().toISOString(), google: null,
   };

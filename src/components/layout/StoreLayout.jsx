@@ -1,23 +1,33 @@
-import { Outlet } from "react-router-dom";
+import { useState } from "react";
+import { Navigate, Outlet } from "react-router-dom";
 import { TopBar } from "./TopBar";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { MiniCart } from "./MiniCart";
-import { ZoneModal } from "@/components/zone/ZoneModal";
+import { BranchModal } from "@/components/branch/BranchModal";
+import { useBranchStore } from "@/stores/branchStore";
+import { useStoreInfo } from "@/hooks/useStoreInfo";
+import { ROUTES } from "@/constants/routes";
 
-/** Layout de la tienda: barra de zona + encabezado + página + pie. */
+/** Layout de la tienda: barra de sucursal + encabezado + página + pie. */
 export function StoreLayout() {
+  // Al cambiar de sucursal la página se vuelve a montar y pide su stock
+  const branchId = useBranchStore((s) => s.branchId);
+  // Mantenimiento activado desde el panel: toda la tienda muestra el aviso
+  const { maintenanceUntil } = useStoreInfo();
+  const [now] = useState(() => Date.now());
+  if (maintenanceUntil && new Date(maintenanceUntil).getTime() > now) return <Navigate to={ROUTES.maintenance} replace />;
   return (
     <>
       <a href="#contenido" className="sr-only">Saltar al contenido</a>
       <TopBar />
       <Header />
-      <div id="contenido">
+      <div id="contenido" key={branchId ?? "none"}>
         <Outlet />
       </div>
       <Footer />
       <MiniCart />
-      <ZoneModal />
+      <BranchModal />
     </>
   );
 }

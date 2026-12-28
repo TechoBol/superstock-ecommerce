@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
 import styled from "styled-components";
-import { Link } from "react-router-dom";
 import { Main } from "@/components/ui/Layout";
 import { Breadcrumbs, Segmented } from "@/components/ui/Navigation";
 import { PageTitle, SectionTitle } from "@/components/ui/Typography";
@@ -8,20 +7,14 @@ import { PillSelect } from "@/components/ui/Form";
 import { Button } from "@/components/ui/Button";
 import { ProductCard, StockMeter } from "@/components/product/ProductCard";
 import { ProductGrid, ProductGridSkeleton } from "@/components/product/ProductGrid";
+import { EmptyState } from "@/components/ui/Feedback";
+import { BadgePercent, Clock } from "lucide-react";
 import { useAsync } from "@/hooks/useAsync";
-import { useCountdown } from "@/hooks/useCountdown";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import { listProducts } from "@/services/catalogService";
-import { CATEGORIES } from "@/constants/categories";
+import { listProducts, getCurrentOffers } from "@/services/catalogService";
+import { useCountdown } from "@/hooks/useCountdown";
+import { useCategories, categoryLabel } from "@/hooks/useCategories";
 import { ROUTES } from "@/constants/routes";
-
-// La campaña vigente. Cuando haya backend, esto puede venir de GET /store/campaign
-const CAMPAIGN = {
-  eyebrow: "Oferta destacada",
-  title: ["Fin de año SuperStock.", "Hasta 25% de descuento."],
-  text: "En herramientas, bombas, fumigadoras y más · Válido hasta el 31 de diciembre.",
-  endsAt: `${new Date().getFullYear()}-12-31T23:59:59`,
-};
 
 const SORTS = [
   { value: "discount", label: "Mayor descuento" },
@@ -32,11 +25,13 @@ const SORTS = [
 const STEP = 8;
 
 export default function OffersPage() {
+  const categories = useCategories();
   useDocumentTitle("Ofertas");
   const [sort, setSort] = useState("discount");
   const [category, setCategory] = useState("");
   const [limit, setLimit] = useState(STEP);
   const grid = useRef(null);
+  const { data: current } = useAsync(getCurrentOffers, []);
 
   const { data, loading } = useAsync(
     () => listProducts({ onSale: true, sort, category: category || undefined, pageSize: limit }),
@@ -47,30 +42,11 @@ export default function OffersPage() {
     <Main>
       <Breadcrumbs items={[{ label: "Inicio", to: ROUTES.home }, { label: "Ofertas" }]} />
       <Title>Ofertas.</Title>
-
-      <Hero>
-        <Featured>
-          <Kicker>{CAMPAIGN.eyebrow}</Kicker>
-          <h2>{CAMPAIGN.title[0]}<br />{CAMPAIGN.title[1]}</h2>
-          <p>{CAMPAIGN.text}</p>
-          <Countdown endsAt={CAMPAIGN.endsAt} />
-          <div>
-            <Button variant="light" size="lg" onClick={() => grid.current?.scrollIntoView({ behavior: "smooth" })}>Ver productos en oferta</Button>
-          </div>
-        </Featured>
-        <Side>
-          <SideCard to={ROUTES.category("cocina-industrial")} $tone="sage">
-            <small>Combo cocina industrial</small>
-            <strong>Freidora + plancha de 4 quemadores a Bs. 5.590</strong>
-            <span>Ver combo ›</span>
-          </SideCard>
-          <SideCard to={ROUTES.category("bombas-de-agua")}>
-            <small>Bombas de agua</small>
-            <strong>Bomba periférica 1/2 HP desde Bs. 383</strong>
-            <span>Ver bombas ›</span>
-          </SideCard>
-        </Side>
-      </Hero>
+      {current?.length > 0 && (
+        <Campaigns>
+          {current.slice(0, 3).map((o) => <Campaign key={`${o.name}-${o.endsAt}`} offer={o} />)}
+        </Campaigns>
+      )}
 
       <ListHead ref={grid}>
         <SectionTitle>Productos en oferta.</SectionTitle>
@@ -86,17 +62,21 @@ export default function OffersPage() {
           label="Categorías en oferta"
           value={category}
           onChange={(v) => { setCategory(v); setLimit(STEP); }}
-          options={[{ value: "", label: "Todas" }, ...CATEGORIES.map((c) => ({ value: c.slug, label: c.longName ?? c.name }))]}
+          options={[{ value: "", label: "Todas" }, ...(categories ?? []).map((c) => ({ value: c.slug, label: c.longName ?? c.name }))]}
         />
       </Filters>
 
       <Results>
         {!data && loading ? (
           <ProductGridSkeleton count={4} />
+        ) : !data?.items.length ? (
+          <EmptyState compact icon={BadgePercent} title="Por ahora no hay ofertas.">
+            Cuando publiquemos descuentos los verás aquí.
+          </EmptyState>
         ) : (
           <ProductGrid>
             {data.items.map((p) => (
-              <ProductCard key={p.slug} product={p} layout="stacked" showDiscount eyebrow={CATEGORIES.find((c) => c.slug === p.category)?.longName ?? CATEGORIES.find((c) => c.slug === p.category)?.name} footer={<StockMeter stock={p.stock} />} />
+              <ProductCard key={p.slug} product={p} layout="stacked" showDiscount eyebrow={categoryLabel(categories, p.category)} footer={<StockMeter stock={p.stock} />} />
             ))}
           </ProductGrid>
         )}
@@ -110,59 +90,47 @@ export default function OffersPage() {
   );
 }
 
-function Countdown({ endsAt }) {
-  const { days, hours, minutes, seconds } = useCountdown(endsAt);
-  const parts = [[days, "días"], [hours, "horas"], [minutes, "min"], [seconds, "seg"]];
+function Campaign({ offer }) {
+  const left = useCountdown(offer.endsAt);
+  const time =
+    left.days > 0
+      ? `${left.days} ${left.days === 1 ? "día" : "días"} ${left.hours} h`
+      : `${String(left.hours).padStart(2, "0")}:${String(left.minutes).padStart(2, "0")}:${String(left.seconds).padStart(2, "0")}`;
   return (
-    <Timer role="timer" aria-label={`Termina en ${days} días, ${hours} horas y ${minutes} minutos`}>
-      {parts.map(([n, label]) => (
-        <TimeBox key={label}><b>{String(n).padStart(2, "0")}</b><span>{label}</span></TimeBox>
-      ))}
-    </Timer>
+    <CampaignCard>
+      <CampaignName>{offer.name}</CampaignName>
+      <CampaignText>
+        {offer.maxDiscount > 0 && <>Hasta {offer.maxDiscount}% de descuento · </>}
+        {offer.count} {offer.count === 1 ? "producto" : "productos"}
+      </CampaignText>
+      <Ends>
+        <Clock size={15} aria-hidden="true" />
+        {left.done ? "Terminó" : <>Termina en <b>{time}</b></>}
+      </Ends>
+    </CampaignCard>
   );
 }
 
 const Title = styled(PageTitle)`margin-top: 1.25rem;`;
-const Hero = styled.div`display: flex; flex-wrap: wrap; gap: 1.25rem; margin-top: 1.75rem;`;
-const Featured = styled.div`
-  flex: 2 1 35rem; min-width: 0;
-  display: flex; flex-direction: column; justify-content: center;
-  padding: 3rem 3.25rem;
-  border-radius: ${({ theme }) => theme.radii["3xl"]};
-  background: ${({ theme }) => theme.colors.ink};
-  color: ${({ theme }) => theme.colors.onDarkStrong};
-  h2 { margin-top: 0.75rem; font-size: 3.25rem; line-height: 1.04; font-weight: 700; letter-spacing: -0.045em; color: ${({ theme }) => theme.colors.white}; }
-  p { margin-top: 0.875rem; font-size: 1.0625rem; line-height: 1.5; color: ${({ theme }) => theme.colors.onDark}; }
-  > div:last-child { margin-top: 1.75rem; }
-  ${({ theme }) => theme.media.mobile} { padding: 2rem 1.25rem; h2 { font-size: 2.125rem; } }
+const Campaigns = styled.div`
+  display: grid; gap: 1rem; margin-top: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
 `;
-const Kicker = styled.p`
-  && { margin: 0; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: ${({ theme }) => theme.colors.sage}; }
+const CampaignCard = styled.div`
+  padding: 1.5rem 1.625rem;
+  border-radius: ${({ theme }) => theme.radii.xl};
+  background: ${({ theme }) => theme.colors.surface};
 `;
-const Timer = styled.div`display: flex; flex-wrap: wrap; gap: 0.625rem; margin-top: 1.625rem;`;
-const TimeBox = styled.div`
-  min-width: 4.75rem; padding: 0.75rem 0.5rem; text-align: center;
-  border-radius: 1rem;
-  background: ${({ theme }) => theme.colors.onDarkGlass};
-  b { display: block; font-size: 2.125rem; font-weight: 700; letter-spacing: -0.03em; color: ${({ theme }) => theme.colors.white}; font-variant-numeric: tabular-nums; }
-  span { display: block; margin-top: 0.125rem; font-size: 0.75rem; color: ${({ theme }) => theme.colors.onDark}; }
-`;
-const Side = styled.div`flex: 1 1 20rem; min-width: 0; display: flex; flex-direction: column; gap: 1.25rem;`;
-const SideCard = styled(Link)`
-  flex: 1;
-  display: flex; flex-direction: column; justify-content: center;
-  padding: 2rem;
-  border-radius: ${({ theme }) => theme.radii["3xl"]};
-  background: ${({ theme, $tone }) => ($tone === "sage" ? theme.colors.sage : theme.colors.surface)};
-  color: ${({ theme }) => theme.colors.ink};
-  small { font-size: 0.8125rem; font-weight: 600; color: ${({ theme }) => theme.colors.primary}; }
-  strong { margin-top: 0.5rem; font-size: 1.625rem; line-height: 1.12; font-weight: 700; letter-spacing: -0.03em; }
-  span { margin-top: 0.875rem; font-size: 0.9375rem; font-weight: 600; }
-  &:hover { color: ${({ theme }) => theme.colors.ink}; filter: brightness(0.97); }
+const CampaignName = styled.h2`font-size: 1.375rem; font-weight: 700; letter-spacing: -0.01em;`;
+const CampaignText = styled.p`margin-top: 0.375rem; font-size: 0.9375rem; color: ${({ theme }) => theme.colors.textSecondary};`;
+const Ends = styled.p`
+  display: flex; align-items: center; gap: 0.375rem; margin-top: 1rem;
+  font-size: 0.875rem; color: ${({ theme }) => theme.colors.primary};
+  b { font-variant-numeric: tabular-nums; }
 `;
 const ListHead = styled.div`
   display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem;
-  margin-top: 5rem; scroll-margin-top: 6rem;
+  margin-top: 2rem; scroll-margin-top: 6rem;
 `;
 const SortLabel = styled.label`
   display: flex; align-items: center; gap: 0.625rem;

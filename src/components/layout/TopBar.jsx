@@ -1,21 +1,20 @@
 import styled from "styled-components";
 import { MapPin, ChevronDown } from "lucide-react";
-import { useZoneStore } from "@/stores/zoneStore";
 import { useUiStore } from "@/stores/uiStore";
-import { STORE } from "@/constants/store";
+import { useStoreInfo } from "@/hooks/useStoreInfo";
 
-/** Barra verde oscura: zona de entrega + beneficios. */
+/** Barra verde oscura: sucursal desde la que compras + beneficios. */
 export function TopBar() {
-  const zone = useZoneStore((s) => s.zone);
-  const openZonePicker = useUiStore((s) => s.openZonePicker);
+  const store = useStoreInfo();
+  const openBranchPicker = useUiStore((s) => s.openBranchPicker);
   return (
     <Bar>
-      <ZoneLink type="button" onClick={openZonePicker} aria-haspopup="dialog">
+      <ZoneLink type="button" onClick={openBranchPicker} aria-haspopup="dialog">
         <MapPin size={14} aria-hidden="true" />
-        Entregar en: {zone?.name ?? "elige tu zona"}
+        Comprando en: {store.branchName ?? "elige tu sucursal"}
         <ChevronDown size={14} aria-hidden="true" />
       </ZoneLink>
-      <Perks>Envío hasta {STORE.shippingRadiusKm} km · Paga con QR en segundos · Retiro gratis en tienda</Perks>
+      <Perks>Envío hasta {store.shippingRadiusKm} km · Paga con QR en segundos · Retiro gratis en tienda</Perks>
     </Bar>
   );
 }

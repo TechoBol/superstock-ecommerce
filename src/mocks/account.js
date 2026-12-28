@@ -1,35 +1,7 @@
-/** Cuenta de ejemplo (la de los diseños). GET /store/me y relacionados. */
-export const DEMO_USER = {
-  id: 1,
-  firstName: "Carla",
-  lastName: "Rojas",
-  email: "carla.rojas@correo.com",
-  emailVerified: true,
-  phone: "+591 712 34567",
-  ci: "6543210",
-  birthDate: "",
-  customerSince: "2026-03-10",
-  google: "carla.rojas@gmail.com",
-};
-
-export const DEMO_PASSWORD = "Superstock1";
-
-export const ADDRESSES = [
-  { id: 1, alias: "Casa", street: "Calle Jordán 456", zone: "Cercado", reference: "portón verde", receiver: "Carla Rojas", phone: "+591 712 34567", main: true },
-  { id: 2, alias: "Obra", street: "Av. Ecológica km 2", zone: "Tiquipaya", reference: "lote con letrero azul", receiver: "Marco Vargas", phone: "+591 765 43210", main: false },
-];
-
-export const BILLING_PROFILES = [
-  { id: 1, alias: "A mi nombre", docType: "CI", number: "6543210", complement: "", name: "Carla Rojas", email: "carla.rojas@correo.com", default: true },
-  { id: 2, alias: "Mi trabajo", docType: "NIT", number: "1023456027", complement: "", name: "Empresa Ejemplo S.R.L.", email: "facturas@empresaejemplo.bo", default: false },
-];
-
-export const DEVICES = [
-  { id: "d1", name: "Chrome en Windows", type: "desktop", place: "Cochabamba", lastSeen: "Ahora", current: true },
-  { id: "d2", name: "Safari en iPhone", type: "mobile", place: "Cochabamba", lastSeen: "Hace 2 días", current: false },
-  { id: "d3", name: "Edge en Windows", type: "desktop", place: "Quillacollo", lastSeen: "Hace 3 semanas", current: false },
-];
-
+/**
+ * Preferencias de notificación por defecto de una cuenta nueva.
+ * (No hay usuarios, direcciones ni pedidos de ejemplo.)
+ */
 export const NOTIFICATION_PREFS = [
   {
     group: "Sobre tus pedidos",

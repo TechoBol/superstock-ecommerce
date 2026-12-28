@@ -9,11 +9,12 @@ import { IconButton } from "@/components/ui/Button";
 import { useCartStore } from "@/stores/cartStore";
 import { useFavoritesStore } from "@/stores/favoritesStore";
 import { useIsLoggedIn } from "@/stores/authStore";
-import { CATEGORIES } from "@/constants/categories";
+import { useCategories } from "@/hooks/useCategories";
 import { ROUTES } from "@/constants/routes";
 
 /** Encabezado fijo de la tienda: logo, categorías, buscador, cuenta, favoritos y carrito. */
 export function Header() {
+  const categories = useCategories();
   const units = useCartStore((s) => s.units());
   const favorites = useFavoritesStore((s) => s.items.length);
   const loggedIn = useIsLoggedIn();
@@ -29,7 +30,7 @@ export function Header() {
         </MenuButton>
         <Logo />
         <Nav aria-label="Principal">
-          {CATEGORIES.map((c) => (
+          {(categories ?? []).slice(0, 6).map((c) => (
             <NavItem key={c.slug} to={ROUTES.category(c.slug)}>{c.name}</NavItem>
           ))}
           <NavItem to={ROUTES.offers} $accent>Ofertas</NavItem>

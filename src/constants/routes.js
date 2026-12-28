@@ -7,7 +7,7 @@ export const ROUTES = {
   search: (q) => (q ? `/buscar?q=${encodeURIComponent(q)}` : "/buscar"),
   favorites: "/favoritos",
   cart: "/carrito",
-  zone: "/zona-de-entrega",
+  zone: "/sucursal",
 
   checkoutDelivery: "/checkout/entrega",
   checkoutBilling: "/checkout/facturacion",

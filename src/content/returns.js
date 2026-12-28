@@ -5,7 +5,7 @@ export const RETURNS = {
   "summary": [
     "Tienes 7 días para cambiar o devolver un producto sin usar.",
     "Si llegó con falla o equivocado, lo recogemos sin costo.",
-    "La garantía va de 3 meses a 1 año según la categoría.",
+    "La garantía es la que indica el fabricante de cada producto.",
     "El reembolso llega a tu cuenta en máximo 5 días hábiles."
   ],
   "sections": [
@@ -39,8 +39,7 @@ export const RETURNS = {
           "ul": [
             "Consumibles ya abiertos: brocas, discos de corte, lijas, filtros y boquillas.",
             "Mascarillas, guantes y otros equipos de protección personal que se sacaron del empaque.",
-            "Fumigadoras que ya contuvieron productos químicos.",
-            "Freidoras y planchas industriales que ya se encendieron."
+            "Equipos que ya contuvieron productos químicos o combustible."
           ]
         },
         {
@@ -50,56 +49,13 @@ export const RETURNS = {
     },
     {
       "id": "s3",
-      "title": "Garantía por categoría",
+      "title": "Garantía",
       "blocks": [
         {
           "p": "La garantía cubre fallas de fabricación y empieza el día en que recibes el producto. Si el fabricante ofrece un plazo mayor, se aplica el del fabricante."
         },
         {
-          "table": {
-            "head": [
-              "Categoría",
-              "Garantía",
-              "No cubre"
-            ],
-            "rows": [
-              [
-                "Herramientas eléctricas",
-                "1 año",
-                "Escobillas, carbones, cables cortados y golpes. Uso con voltaje incorrecto."
-              ],
-              [
-                "Herramientas manuales y medición",
-                "6 meses",
-                "Desgaste normal, golpes o caídas."
-              ],
-              [
-                "Bombas de agua",
-                "1 año",
-                "Funcionamiento en seco, agua con arena o lodo (salvo bombas para agua sucia) y conexión sin protección eléctrica."
-              ],
-              [
-                "Fumigadoras a motor y a batería",
-                "6 meses",
-                "Uso de combustible sin mezcla, químicos corrosivos no indicados y empaquetaduras."
-              ],
-              [
-                "Fumigadoras manuales",
-                "3 meses",
-                "Boquillas, empaquetaduras y daños por químicos."
-              ],
-              [
-                "Freidoras y planchas industriales",
-                "1 año",
-                "Uso con gas o regulador no indicados, instalación sin técnico y piezas de desgaste como canastillas."
-              ],
-              [
-                "Aspiradoras",
-                "1 año",
-                "Filtros, mangueras, ruedas y aspirar líquidos con el filtro de seco."
-              ]
-            ]
-          }
+          "p": "El plazo y lo que cubre la garantía de cada producto son los que indica su fabricante. Si tienes dudas sobre un producto en particular, escríbenos antes de comprar."
         }
       ]
     },

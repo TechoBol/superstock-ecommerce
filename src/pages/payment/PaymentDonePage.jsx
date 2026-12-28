@@ -9,10 +9,11 @@ import { useOrder } from "@/hooks/useOrder";
 import { useAuthStore } from "@/stores/authStore";
 import { docLabel } from "@/constants/billing";
 import { ROUTES } from "@/constants/routes";
-import { STORE } from "@/constants/store";
+import { useStoreInfo } from "@/hooks/useStoreInfo";
 import { PaymentShell, Card, Ctas } from "./PaymentShell";
 
 export default function PaymentDonePage() {
+  const store = useStoreInfo();
   useDocumentTitle("Pago confirmado");
   const { code } = useParams();
   const { data: order, loading, error } = useOrder(code);
@@ -39,9 +40,9 @@ export default function PaymentDonePage() {
           <FileDown size={22} aria-hidden="true" />
           <span><b>Descargar factura PDF</b>{order.billing && <small>{docLabel(order.billing)}</small>}</span>
         </LinkCard>
-        <LinkCard href={STORE.whatsappUrl} target="_blank" rel="noreferrer">
+        <LinkCard href={store.whatsappUrl} target="_blank" rel="noreferrer">
           <MessageCircle size={22} aria-hidden="true" />
-          <span><b>Ayuda por WhatsApp</b><small>{STORE.hours}</small></span>
+          <span><b>Ayuda por WhatsApp</b><small>{store.hours}</small></span>
         </LinkCard>
       </Links>
       <Ctas>

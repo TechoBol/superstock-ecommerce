@@ -1,4 +1,5 @@
 import { db, save, userIdFromToken } from "../db";
+import { NOTIFICATION_PREFS } from "../account";
 import { ApiError } from "@/api/client";
 import { useAuthStore } from "@/stores/authStore";
 import { sleep } from "@/utils/sleep";
@@ -11,7 +12,7 @@ const uid = () => {
 
 const list = (table) => {
   const id = uid();
-  db()[table][id] ??= [];
+  db()[table][id] ??= table === "notifications" ? structuredClone(NOTIFICATION_PREFS) : [];
   return db()[table][id];
 };
 

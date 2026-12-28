@@ -16,7 +16,7 @@ import { useCheckoutStore } from "@/stores/checkoutStore";
 import { NO_NAME_BILLING, docLabel } from "@/constants/billing";
 import { QR_TTL_MINUTES } from "@/constants/orders";
 import { ROUTES } from "@/constants/routes";
-import { STORE } from "@/constants/store";
+import { useStoreInfo } from "@/hooks/useStoreInfo";
 import { formatBs } from "@/utils/format";
 import { slotLabel } from "@/utils/slots";
 import { CheckoutShell, Block, Actions } from "./CheckoutShell";
@@ -48,6 +48,7 @@ function Restart({ to }) {
 }
 
 function Review({ address, billing }) {
+  const store = useStoreInfo();
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
   const ck = useCheckoutStore();
@@ -97,14 +98,14 @@ function Review({ address, billing }) {
         <Summary>
           {method === "home" ? (
             <>
-              <b>Envío a domicilio · {formatBs(totals.shipping)}</b>
+              <b>Envío a domicilio · {totals.shippingPending ? "según la distancia" : formatBs(totals.shipping)}</b>
               <span>{address?.alias ? `${address.alias}: ` : ""}{address?.street}, {address?.zone}{address?.reference ? ` · ${address.reference}` : ""}</span>
               <span>{heavy ? "Coordinamos el día por WhatsApp (equipo pesado)" : slotLabel(ck.slot)}</span>
             </>
           ) : (
             <>
               <b>Retiro en tienda · Gratis</b>
-              <span>{STORE.address} · {STORE.hours}</span>
+              <span>{store.address} · {store.hours}</span>
               <span>Recoge: {ck.pickup.name || ck.contact.name}</span>
             </>
           )}

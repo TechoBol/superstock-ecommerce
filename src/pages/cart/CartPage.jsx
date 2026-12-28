@@ -20,11 +20,10 @@ import { getHome, getProduct, requestStockAlert } from "@/services/catalogServic
 import { validateCoupon } from "@/services/orderService";
 import { payableItems, useCartStore } from "@/stores/cartStore";
 import { useFavoritesStore } from "@/stores/favoritesStore";
-import { useZoneStore } from "@/stores/zoneStore";
 import { useAuthStore } from "@/stores/authStore";
 import { notify, useUiStore } from "@/stores/uiStore";
 import { ROUTES } from "@/constants/routes";
-import { STORE } from "@/constants/store";
+import { useStoreInfo } from "@/hooks/useStoreInfo";
 import { cartTotals } from "@/utils/pricing";
 import { formatBs } from "@/utils/format";
 
@@ -37,16 +36,16 @@ export default function CartPage() {
 }
 
 function Cart({ items, changes }) {
+  const store = useStoreInfo();
   const { setQty, remove, deliveryMethod, setDeliveryMethod, coupon, setCoupon } = useCartStore();
-  const zone = useZoneStore((s) => s.zone);
-  const openZonePicker = useUiStore((s) => s.openZonePicker);
+  const openBranchPicker = useUiStore((s) => s.openBranchPicker);
   const toggleFavorite = useFavoritesStore((s) => s.toggle);
   const email = useAuthStore((s) => s.user?.email);
 
   const payable = payableItems(items);
-  const zoneCovered = zone?.covered !== false;
+  const zoneCovered = store.delivers;
   const method = zoneCovered ? deliveryMethod : "pickup";
-  const totals = cartTotals(payable, { method, coupon, zoneCovered });
+  const totals = cartTotals(payable, { method, coupon, zoneCovered, shippingCost: store.shippingCost });
   const notes = Object.values(changes);
   const products = new Set(items.map((i) => i.slug)).size;
 
@@ -113,7 +112,7 @@ function Cart({ items, changes }) {
               );
             })}
           </Lines>
-          <TextLink to={ROUTES.category("herramientas")} $size="0.9375rem">‹ Seguir comprando</TextLink>
+          <TextLink to={ROUTES.search("")} $size="0.9375rem">‹ Seguir comprando</TextLink>
         </div>
 
         <StickyAside>
@@ -126,14 +125,18 @@ function Cart({ items, changes }) {
               disabled={!zoneCovered}
               onChange={() => setDeliveryMethod("home")}
               title="Envío a domicilio"
-              aside={zoneCovered ? formatBs(STORE.shippingCost) : null}
+              aside={zoneCovered ? store.shippingLabel : null}
             >
               <Small>
-                {zoneCovered ? `Hasta ${STORE.shippingRadiusKm} km · ${zone?.name ?? "Cochabamba"} · ` : `No llegamos a ${zone?.name}. `}
-                <LinkButton onClick={openZonePicker}>Cambiar</LinkButton>
+                {!zoneCovered
+                  ? `Estás a ${store.distanceKm} km: enviamos hasta ${store.shippingRadiusKm} km de la sucursal. `
+                  : store.distanceKm != null
+                    ? `Estás a ${store.distanceKm} km de ${store.branchName ?? "la sucursal"} · `
+                    : `Según la distancia, hasta ${store.shippingRadiusKm} km · `}
+                <LinkButton onClick={openBranchPicker}>Cambiar</LinkButton>
               </Small>
             </RadioCard>
-            <RadioCard name="entrega" checked={method === "pickup"} onChange={() => setDeliveryMethod("pickup")} title="Retiro en tienda" text={`Listo en ${STORE.pickupReadyHours} horas`} aside="Gratis" />
+            <RadioCard name="entrega" checked={method === "pickup"} onChange={() => setDeliveryMethod("pickup")} title="Retiro en tienda" text={`Listo en ${store.pickupReadyHours} horas`} aside="Gratis" />
           </Delivery>
 
           <TotalsTable totals={totals} />
@@ -214,7 +217,7 @@ function EmptyCart() {
         title="Tu carrito está vacío."
         actions={
           <>
-            <Button size="lg" to={ROUTES.category("herramientas")}>Explorar herramientas</Button>
+            <Button size="lg" to={ROUTES.search("")}>Ver productos</Button>
             <Button size="lg" variant="outline" to={ROUTES.favorites}>Ver mis favoritos</Button>
             <Button size="lg" variant="ghost" to={ROUTES.offers}>Ver ofertas ›</Button>
           </>

@@ -14,7 +14,7 @@ export const PRIVACY = {
       "title": "Quién cuida tus datos",
       "blocks": [
         {
-          "p": "El responsable de tus datos es SuperStock S.R.L., con NIT 412345026, domiciliada en Av. Blanco Galindo N° 1450, km 3,5, Cochabamba, Bolivia. Tratamos tu información con reserva, de acuerdo con la Constitución Política del Estado, que reconoce tu derecho a la privacidad y a conocer, corregir y eliminar tus datos personales."
+          "p": "El responsable de tus datos es SuperStock. Tratamos tu información con reserva, de acuerdo con la Constitución Política del Estado, que reconoce tu derecho a la privacidad y a conocer, corregir y eliminar tus datos personales."
         }
       ]
     },

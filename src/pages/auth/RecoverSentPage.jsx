@@ -8,7 +8,7 @@ import { AuthShell, Foot } from "@/components/auth/AuthShell";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { requestRecovery } from "@/services/authService";
 import { notify } from "@/stores/uiStore";
-import { USE_MOCKS } from "@/api/config";
+import { mocked } from "@/api/config";
 import { ROUTES } from "@/constants/routes";
 
 const WAIT_S = 60;
@@ -47,7 +47,7 @@ export default function RecoverSentPage() {
           {wait > 0 ? `Reenviar enlace en ${wait} s` : "Reenviar enlace"}
         </Button>
         <Link to={ROUTES.recover} state={{ email }}>Usar otro correo</Link>
-        {USE_MOCKS && <Link to={`${ROUTES.newPassword}?token=demo&email=${encodeURIComponent(email)}`}>Abrir el enlace del correo (demo)</Link>}
+        {mocked("auth") && <Link to={`${ROUTES.newPassword}?token=demo&email=${encodeURIComponent(email)}`}>Abrir el enlace del correo (demo)</Link>}
       </Box>
       <Foot><Link to={ROUTES.login}>‹ Volver a iniciar sesión</Link></Foot>
     </AuthShell>

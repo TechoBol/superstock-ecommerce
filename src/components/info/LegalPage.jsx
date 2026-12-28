@@ -6,7 +6,7 @@ import { Breadcrumbs } from "@/components/ui/Navigation";
 import { PageTitle } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Button";
 import { ROUTES } from "@/constants/routes";
-import { STORE } from "@/constants/store";
+import { useStoreInfo } from "@/hooks/useStoreInfo";
 import { Blocks, RichText } from "./RichText";
 
 const DOCS = [
@@ -17,6 +17,7 @@ const DOCS = [
 
 /** Términos, privacidad y devoluciones: índice lateral, resumen y secciones numeradas. */
 export function LegalPage({ title, content, before }) {
+  const store = useStoreInfo();
   return (
     <Main>
       <Breadcrumbs items={[{ label: "Inicio", to: ROUTES.home }, { label: title.replace(/\.$/, "") }]} />
@@ -33,8 +34,8 @@ export function LegalPage({ title, content, before }) {
           <ol>{content.sections.map((s, i) => <li key={s.id}><a href={`#${s.id}`}>{i + 1}. {s.title}</a></li>)}</ol>
           <Help>
             <h2>¿Tienes dudas?</h2>
-            <p>Te respondemos por WhatsApp {STORE.hours.toLowerCase()}.</p>
-            <Button size="sm" variant="outline" href={STORE.whatsappUrl}>Escríbenos</Button>
+            <p>Te respondemos por WhatsApp{store.hours ? ` ${store.hours.toLowerCase()}` : ""}.</p>
+            <Button size="sm" variant="outline" href={store.whatsappUrl}>Escríbenos</Button>
           </Help>
         </Toc>
         <Article>

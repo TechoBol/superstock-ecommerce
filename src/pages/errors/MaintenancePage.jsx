@@ -6,15 +6,18 @@ import { Button } from "@/components/ui/Button";
 import { useCountdown } from "@/hooks/useCountdown";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { ROUTES } from "@/constants/routes";
-import { STORE } from "@/constants/store";
+import { useStoreInfo } from "@/hooks/useStoreInfo";
 
 /**
- * Mantenimiento programado. La hora de regreso viene de VITE_MAINTENANCE_UNTIL
- * (ISO, ej. 2026-12-23T06:00); sin ella se muestra sin cuenta regresiva.
+ * Mantenimiento programado. La hora de regreso se configura en el panel
+ * (StoreSettings.maintenanceUntil) o con VITE_MAINTENANCE_UNTIL (ISO, ej.
+ * 2026-12-23T06:00); sin ella se muestra sin cuenta regresiva.
  */
-const UNTIL = import.meta.env.VITE_MAINTENANCE_UNTIL;
+const ENV_UNTIL = import.meta.env.VITE_MAINTENANCE_UNTIL;
 
 export default function MaintenancePage() {
+  const store = useStoreInfo();
+  const UNTIL = store.maintenanceUntil ?? ENV_UNTIL;
   useDocumentTitle("Mantenimiento");
   return (
     <Page>
@@ -28,7 +31,7 @@ export default function MaintenancePage() {
         </p>
         {UNTIL && <Timer until={UNTIL} />}
         <Ctas>
-          <Button size="lg" href={STORE.whatsappUrl}><MessageCircle size={18} aria-hidden="true" />Pedir por WhatsApp</Button>
+          <Button size="lg" href={store.whatsappUrl}><MessageCircle size={18} aria-hidden="true" />Pedir por WhatsApp</Button>
           <Button size="lg" variant="outline" to={ROUTES.contact}>Ver tienda y horarios</Button>
         </Ctas>
         <Note>Tu carrito y tus pedidos están guardados. Las entregas de hoy siguen su curso normal.</Note>

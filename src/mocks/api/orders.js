@@ -97,17 +97,4 @@ export async function cancelOrder(code) {
   return order;
 }
 
-// Cupones de ejemplo
-const COUPONS = {
-  BIENVENIDO: { code: "BIENVENIDO", label: "Bs. 50 de descuento en tu primera compra", amount: 50, minSubtotal: 300 },
-  FINDEANO: { code: "FINDEANO", label: "5% de descuento por Fin de año", percent: 5, minSubtotal: 0 },
-};
-
-/** POST /store/coupons/validate */
-export async function validateCoupon(code, subtotal) {
-  await sleep(300);
-  const coupon = COUPONS[String(code).trim().toUpperCase().replace("Ñ", "N")];
-  if (!coupon) throw new ApiError("Ese cupón no existe o ya venció.", 404);
-  if (subtotal < coupon.minSubtotal) throw new ApiError(`Este cupón es para compras desde Bs. ${coupon.minSubtotal}.`, 400);
-  return coupon;
-}
+/** POST /store/coupons/validate — los cupones llegan en la fase 3; hasta entonces no hay ninguno. */

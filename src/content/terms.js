@@ -14,7 +14,7 @@ export const TERMS = {
       "title": "Quiénes somos y aceptación",
       "blocks": [
         {
-          "p": "Este sitio lo administra SuperStock S.R.L., con NIT 412345026, domiciliada en Av. Blanco Galindo N° 1450, km 3,5, Cochabamba, Bolivia (en adelante, “SuperStock”). Al crear una cuenta, agregar productos al carrito o hacer un pedido, aceptas estos términos. Si no estás de acuerdo con alguno, te pedimos no usar la tienda."
+          "p": "Este sitio lo administra SuperStock. Al crear una cuenta, agregar productos al carrito o hacer un pedido, aceptas estos términos. Si no estás de acuerdo con alguno, te pedimos no usar la tienda."
         },
         {
           "p": "Estos términos se aplican junto con la [Política de privacidad](/privacidad) y la [Política de devoluciones y garantías](/devoluciones)."
@@ -101,7 +101,7 @@ export const TERMS = {
       "title": "Entregas y retiro en tienda",
       "blocks": [
         {
-          "p": "Enviamos a domicilio hasta 12 km de la tienda, dentro de Cercado, Sacaba, Quillacollo, Tiquipaya y Colcapirhua. El costo, los horarios y los plazos están en [Envíos y zonas](/envios)."
+          "p": "Enviamos a domicilio dentro del radio de envío de cada sucursal. El costo, los horarios y los plazos están en [Envíos y zonas](/envios)."
         },
         {
           "ul": [
@@ -121,9 +121,8 @@ export const TERMS = {
         },
         {
           "ul": [
-            "Las freidoras y planchas industriales deben conectarse con regulador y manguera de alta presión, en un ambiente ventilado.",
-            "Las fumigadoras deben usarse con mascarilla, guantes y lentes, siguiendo la etiqueta del producto químico.",
-            "Las bombas de agua no deben funcionar en seco."
+            "Usa los equipos de protección que indique el fabricante.",
+            "No modifiques el equipo ni lo uses para algo distinto de lo indicado en su manual."
           ]
         }
       ]

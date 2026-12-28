@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import styled from "styled-components";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
 import { Input, Field, CheckRow } from "@/components/ui/Form";
@@ -10,10 +9,8 @@ import { GoogleButton } from "@/components/auth/GoogleButton";
 import { useAuthRedirect } from "@/hooks/useAuthRedirect";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { getMe, login } from "@/services/authService";
-import { USE_MOCKS } from "@/api/config";
 import { ROUTES } from "@/constants/routes";
 import { isEmail } from "@/utils/validators";
-import { DEMO_USER, DEMO_PASSWORD } from "@/mocks/account";
 
 export default function LoginPage() {
   useDocumentTitle("Iniciar sesión");
@@ -72,11 +69,9 @@ export default function LoginPage() {
           <Link to={ROUTES.recover} state={{ email: form.email }}>¿Olvidaste tu contraseña?</Link>
         </Row>
         <Button type="submit" size="xl" block loading={loading}>Iniciar sesión</Button>
-        {USE_MOCKS && <Demo>Demo: {DEMO_USER.email} · {DEMO_PASSWORD}</Demo>}
       </AuthForm>
       <Foot>¿No tienes cuenta? <Link to={ROUTES.register} state={location.state}>Crear cuenta</Link></Foot>
     </AuthShell>
   );
 }
 
-const Demo = styled.p`text-align: center; font-size: 0.8125rem; color: ${({ theme }) => theme.colors.textMuted};`;

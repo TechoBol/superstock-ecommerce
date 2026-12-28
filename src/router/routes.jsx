@@ -1,9 +1,10 @@
 import { lazy, Suspense } from "react";
-import { createBrowserRouter, Outlet } from "react-router-dom";
+import { createBrowserRouter, Navigate, Outlet } from "react-router-dom";
 import { StoreLayout } from "@/components/layout/StoreLayout";
 import { AuthLayout } from "@/components/layout/AuthLayout";
 import { CheckoutLayout } from "@/components/layout/CheckoutLayout";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import { StoreBootstrap } from "@/components/branch/StoreBootstrap";
 import { RequireAuth, GuestOnly } from "@/components/guards/RequireAuth";
 import { RequireCart } from "@/components/guards/RequireCart";
 // Estático: también lo usan RouteError y las páginas de catálogo
@@ -24,6 +25,7 @@ const page = (loader) => {
 const Root = () => (
   <>
     <ScrollToTop />
+    <StoreBootstrap />
     <Outlet />
   </>
 );
@@ -43,7 +45,8 @@ export const router = createBrowserRouter([
           { path: "buscar", element: page(() => import("@/pages/catalog/SearchPage")) },
           { path: "favoritos", element: page(() => import("@/pages/favorites/FavoritesPage")) },
           { path: "carrito", element: page(() => import("@/pages/cart/CartPage")) },
-          { path: "zona-de-entrega", element: page(() => import("@/pages/zone/ZonePage")) },
+          { path: "sucursal", element: page(() => import("@/pages/zone/ZonePage")) },
+          { path: "zona-de-entrega", element: <Navigate to="/sucursal" replace /> },
           { path: "pedido/:code", element: page(() => import("@/pages/orders/OrderPage")) },
 
           { path: "terminos", element: page(() => import("@/pages/info/TermsPage")) },

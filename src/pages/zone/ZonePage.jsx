@@ -1,17 +1,17 @@
 import styled from "styled-components";
 import { useNavigate } from "react-router-dom";
 import { Main } from "@/components/ui/Layout";
-import { ZonePicker } from "@/components/zone/ZonePicker";
+import { BranchPicker } from "@/components/branch/BranchPicker";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
-/** Misma elección de zona que la ventana, como página propia (enlace directo /zona-de-entrega). */
+/** Misma elección de sucursal que la ventana, como página propia (enlace directo /sucursal). */
 export default function ZonePage() {
-  useDocumentTitle("Zona de entrega");
+  useDocumentTitle("Elegir sucursal");
   const navigate = useNavigate();
   return (
     <Main $narrow>
       <Card>
-        <ZonePicker onDone={() => navigate(-1)} />
+        <BranchPicker onDone={() => navigate(-1)} />
       </Card>
     </Main>
   );

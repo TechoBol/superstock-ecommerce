@@ -6,9 +6,10 @@ import { Highlights, NumberedSteps } from "@/components/info/InfoBits";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { RETURNS } from "@/content/returns";
 import { ROUTES } from "@/constants/routes";
-import { STORE } from "@/constants/store";
+import { useStoreInfo } from "@/hooks/useStoreInfo";
 
 export default function ReturnsPage() {
+  const store = useStoreInfo();
   useDocumentTitle("Devoluciones y garantías");
   return (
     <LegalPage
@@ -35,7 +36,7 @@ export default function ReturnsPage() {
             />
             <Ctas>
               <Button to={ROUTES.accountOrders}>Iniciar desde Mis pedidos</Button>
-              <Button variant="outline" href={STORE.whatsappUrl}><MessageCircle size={18} aria-hidden="true" />Escribir por WhatsApp</Button>
+              <Button variant="outline" href={store.whatsappUrl}><MessageCircle size={18} aria-hidden="true" />Escribir por WhatsApp</Button>
             </Ctas>
           </How>
         </>
