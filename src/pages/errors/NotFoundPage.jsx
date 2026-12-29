@@ -3,17 +3,18 @@ import styled from "styled-components";
 import { Link, useNavigate } from "react-router-dom";
 import { Search } from "lucide-react";
 import { Main } from "@/components/ui/Layout";
-import { SectionTitle } from "@/components/ui/Typography";
+import { SectionTitle, typeDisplay } from "@/components/ui/Typography";
 import { Button, TextLink } from "@/components/ui/Button";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductGrid } from "@/components/product/ProductGrid";
 import { useAsync } from "@/hooks/useAsync";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { getHome } from "@/services/catalogService";
-import { CATEGORIES } from "@/constants/categories";
+import { useCategories } from "@/hooks/useCategories";
 import { ROUTES } from "@/constants/routes";
 
 export default function NotFoundPage() {
+  const categories = useCategories();
   useDocumentTitle("Página no encontrada");
   const [q, setQ] = useState("");
   const navigate = useNavigate();
@@ -28,7 +29,7 @@ export default function NotFoundPage() {
         <SearchForm role="search" onSubmit={(e) => { e.preventDefault(); if (q.trim()) navigate(ROUTES.search(q.trim())); }}>
           <Search size={18} aria-hidden="true" />
           <label htmlFor="nf-q" className="sr-only">Buscar productos</label>
-          <input id="nf-q" type="search" placeholder="Busca taladros, bombas, fumigadoras…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input id="nf-q" type="search" placeholder="Busca un producto, marca o código…" value={q} onChange={(e) => setQ(e.target.value)} />
           <Button type="submit">Buscar</Button>
         </SearchForm>
         <Links>
@@ -40,7 +41,7 @@ export default function NotFoundPage() {
       <Block>
         <SectionTitle>Explora por categoría.</SectionTitle>
         <Cats>
-          {CATEGORIES.map((c) => <Cat key={c.slug} to={ROUTES.category(c.slug)}><b>{c.longName ?? c.name}</b><span>Ver productos ›</span></Cat>)}
+          {(categories ?? []).slice(0, 8).map((c) => <Cat key={c.slug} to={ROUTES.category(c.slug)}><b>{c.longName ?? c.name}</b><span>Ver productos ›</span></Cat>)}
           <Cat to={ROUTES.offers}><b>Ofertas</b><span>Hasta 25% menos</span></Cat>
         </Cats>
       </Block>
@@ -57,9 +58,8 @@ export default function NotFoundPage() {
 
 const Hero = styled.section`
   max-width: 45rem; margin: 3rem auto 0; text-align: center;
-  h1 { margin-top: 0.75rem; font-size: 3.5rem; font-weight: 700; letter-spacing: -0.045em; line-height: 1.05; }
+  h1 { margin-top: 0.75rem; ${typeDisplay} }
   > p { margin-top: 1rem; font-size: 1.125rem; line-height: 1.55; color: ${({ theme }) => theme.colors.textSecondary}; }
-  ${({ theme }) => theme.media.mobile} { h1 { font-size: 2.25rem; } }
 `;
 const Code = styled.p`
   font-size: 1rem; font-weight: 700; letter-spacing: 0.08em;

@@ -4,9 +4,14 @@ import styled from "styled-components";
  * Foto de producto o banner. Si no hay URL muestra el marcador de los diseños
  * ("Foto taladro") sobre fondo verde claro, así la maqueta funciona sin imágenes.
  */
-export function Picture({ src, alt = "", label, ratio = "1 / 1", radius = "xl", tone = "surface", className, children }) {
+/**
+ * fit "cover" (por defecto): la foto llena el marco (banners, marcas).
+ * fit "contain": el producto se ve entero, con aire alrededor y el fondo blanco
+ * de la foto fundido con el marco (estilo vitrina).
+ */
+export function Picture({ src, alt = "", label, ratio = "1 / 1", radius = "xl", tone = "surface", fit = "cover", className, children }) {
   return (
-    <Frame $ratio={ratio} $radius={radius} $tone={tone} className={className}>
+    <Frame $ratio={ratio} $radius={radius} $tone={tone} $fit={fit} className={className}>
       {src ? <img src={src} alt={alt} loading="lazy" /> : <Placeholder aria-hidden={!alt}>{label ?? alt}</Placeholder>}
       {children}
     </Frame>
@@ -30,6 +35,13 @@ const Frame = styled.div`
   background: ${(p) => TONES[p.$tone](p)[0]};
   color: ${(p) => TONES[p.$tone](p)[1]};
   img { width: 100%; height: 100%; object-fit: cover; }
+  ${({ $fit, theme }) =>
+    $fit === "contain" &&
+    `img {
+      object-fit: contain;
+      padding: ${theme.photo.pad};
+      mix-blend-mode: ${theme.photo.blend};
+    }`}
 `;
 
 const Placeholder = styled.span`

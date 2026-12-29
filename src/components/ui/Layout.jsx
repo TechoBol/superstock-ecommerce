@@ -21,6 +21,19 @@ export const Section = styled(Container).attrs({ as: "section" })`
   ${({ theme }) => theme.media.mobile} { padding-top: ${({ $tight }) => ($tight ? "1.5rem" : "4rem")}; }
 `;
 
+/**
+ * Franja a todo el ancho (estilo vitrina). $tone: "plain" (fondo de la página)
+ * o "alt" (gris muy suave). El contenido va dentro de un Container.
+ * data-band permite que el pie de página se pegue a la última franja.
+ */
+export const Band = styled.section.attrs({ "data-band": "" })`
+  width: 100%;
+  padding: 5.5rem 0;
+  background: ${({ $tone, theme }) => ($tone === "alt" ? theme.colors.surfaceAlt : theme.colors.bg)};
+  ${({ theme }) => theme.media.tablet} { padding: 4.5rem 0; }
+  ${({ theme }) => theme.media.mobile} { padding: 3.5rem 0; }
+`;
+
 /** Dos columnas: contenido + panel lateral (carrito, checkout, pedido). */
 export const SplitLayout = styled.div`
   display: flex;
@@ -57,7 +70,7 @@ export const AutoGrid = styled.div`
 export const Panel = styled.div`
   padding: ${({ $pad = "1.75rem" }) => $pad};
   border-radius: ${({ theme }) => theme.radii["2xl"]};
-  background: ${({ theme, $white }) => ($white ? theme.colors.white : theme.colors.surfaceAlt)};
+  background: ${({ theme, $white }) => ($white ? theme.colors.bg : theme.colors.surfaceAlt)};
   ${({ $white, theme }) => $white && css`border: 1px solid ${theme.colors.border};`}
   ${({ theme }) => theme.media.mobile} { padding: 1.25rem; }
 `;

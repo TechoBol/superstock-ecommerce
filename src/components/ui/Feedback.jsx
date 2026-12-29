@@ -45,12 +45,13 @@ const NoticeBox = styled.div`
  *  success · warning · info · muted (estados de pedido)
  */
 const BADGE_TONES = {
-  light: css`background: ${({ theme }) => theme.colors.white}; color: ${({ theme }) => theme.colors.primary};`,
-  dark: css`background: ${({ theme }) => theme.colors.ink}; color: ${({ theme }) => theme.colors.white};`,
+  light: css`background: ${({ theme }) => theme.colors.bg}; color: ${({ theme }) => theme.colors.primary};`,
+  onDark: css`background: ${({ theme }) => theme.colors.onDarkGlassHover}; color: ${({ theme }) => theme.colors.onDarkStrong};`, // sobre fondos oscuros (inkBg)
+  dark: css`background: ${({ theme }) => theme.colors.inkBg}; color: ${({ theme }) => theme.colors.onPrimary};`,
   soft: css`background: ${({ theme }) => theme.colors.surface}; color: ${({ theme }) => theme.colors.primary};`,
-  success: css`background: ${({ theme }) => theme.colors.primary}; color: ${({ theme }) => theme.colors.white};`,
+  success: css`background: ${({ theme }) => theme.colors.primaryBg}; color: ${({ theme }) => theme.colors.onPrimary};`,
   info: css`background: ${({ theme }) => theme.colors.surface}; color: ${({ theme }) => theme.colors.ink};`,
-  warning: css`background: ${({ theme }) => theme.colors.ink}; color: ${({ theme }) => theme.colors.white};`,
+  warning: css`background: ${({ theme }) => theme.colors.inkBg}; color: ${({ theme }) => theme.colors.onPrimary};`,
   muted: css`background: ${({ theme }) => theme.colors.surfaceAlt}; color: ${({ theme }) => theme.colors.textSecondary}; border: 1px solid ${({ theme }) => theme.colors.border};`,
 };
 

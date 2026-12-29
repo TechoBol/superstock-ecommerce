@@ -2,15 +2,16 @@ import styled from "styled-components";
 import { NavLink } from "react-router-dom";
 import { Drawer, CloseButton, OverlayHeader } from "@/components/ui/Overlay";
 import { Logo } from "./Logo";
-import { CATEGORIES } from "@/constants/categories";
+import { useCategories } from "@/hooks/useCategories";
 import { ROUTES } from "@/constants/routes";
 import { useIsLoggedIn } from "@/stores/authStore";
 
 /** Menú lateral en celular y tablet (en escritorio las categorías van en el encabezado). */
 export function MobileMenu({ open, onClose }) {
+  const categories = useCategories();
   const loggedIn = useIsLoggedIn();
   const links = [
-    ...CATEGORIES.map((c) => ({ to: ROUTES.category(c.slug), label: c.longName ?? c.name })),
+    ...(categories ?? []).map((c) => ({ to: ROUTES.category(c.slug), label: c.longName ?? c.name })),
     { to: ROUTES.offers, label: "Ofertas" },
   ];
   const help = [

@@ -1,25 +1,31 @@
-/** Datos fijos de la tienda que aparecen en varias pantallas. */
+/**
+ * Valores por defecto mientras llegan los datos del backend (GET /store/settings).
+ * Son los mismos defaults del backend; nada de direcciones ni teléfonos de ejemplo.
+ */
 export const STORE = {
-  name: "SuperStock",
-  whatsapp: "+591 700 12345",
-  whatsappUrl: "https://wa.me/59170012345",
-  email: "ventas@superstock.com.bo",
-  hours: "Lun a sáb · 8:30 a 19:00",
-  city: "Cochabamba, Bolivia",
-  address: "Av. Blanco Galindo N° 1450, km 3,5",
-  addressArea: "Cercado, Cochabamba",
-  addressNote: "A media cuadra del surtidor, con parqueo para clientes.",
-  pickupDesk: "Retiro de pedidos en la caja 3. Lleva tu número de pedido y tu CI.",
-  phone: "+591 4 425 1234",
-  phoneUrl: "tel:+59144251234",
-  mapsUrl: "https://maps.google.com/?q=Av.+Blanco+Galindo+km+3.5+Cochabamba",
-  schedule: [
-    ["Lunes a viernes", "8:30 a 19:00"],
-    ["Sábado", "8:30 a 19:00"],
-    ["Domingo y feriados", "Cerrado"],
+  name: "Rhinocons",
+  whatsapp: null,
+  whatsappUrl: null,
+  email: null,
+  hours: "",
+  city: "",
+  address: "",
+  addressArea: "",
+  addressNote: "",
+  pickupDesk: "",
+  phone: null,
+  phoneUrl: null,
+  mapsUrl: null,
+  schedule: [],
+  // Tramos de envío por defecto mientras carga la configuración
+  shippingTiers: [
+    { upToKm: 4, cost: 15 },
+    { upToKm: 10, cost: 20 },
+    { upToKm: 12, cost: 30 },
   ],
   shippingRadiusKm: 12,
-  shippingCost: 30,
+  shippingCost: null,
+  shippingLabel: "",
   pickupReadyHours: 2,
   cutoffHour: "16:00",
 };

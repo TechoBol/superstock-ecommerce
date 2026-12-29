@@ -9,10 +9,16 @@ import { X } from "lucide-react";
  */
 function useOverlay(open, onClose) {
   const panel = useRef(null);
+  // onClose en un ref: si el padre pasa una función nueva en cada render (p. ej.
+  // al escribir en un input), el efecto no se repite ni le roba el foco al input
+  const closeRef = useRef(onClose);
+  useEffect(() => {
+    closeRef.current = onClose;
+  }, [onClose]);
   useEffect(() => {
     if (!open) return undefined;
     const previous = document.activeElement;
-    const onKey = (e) => e.key === "Escape" && onClose();
+    const onKey = (e) => e.key === "Escape" && closeRef.current?.();
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
     panel.current?.focus();
@@ -21,7 +27,7 @@ function useOverlay(open, onClose) {
       document.body.style.overflow = "";
       previous?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
   return panel;
 }
 
@@ -87,7 +93,7 @@ const DrawerPanel = styled.div`
   display: flex;
   flex-direction: column;
   overflow-y: auto;
-  background: ${({ theme }) => theme.colors.white};
+  background: ${({ theme }) => theme.colors.bg};
   box-shadow: ${({ theme }) => theme.shadows.drawer};
   animation: ${({ $side }) => ($side === "left" ? slideLeft : slideRight)} 0.22s ease;
   &:focus { outline: none; }
@@ -103,7 +109,7 @@ const ModalPanel = styled.div`
   max-height: calc(100vh - 2rem);
   overflow-y: auto;
   border-radius: ${({ theme }) => theme.radii["2xl"]};
-  background: ${({ theme }) => theme.colors.white};
+  background: ${({ theme }) => theme.colors.bg};
   box-shadow: ${({ theme }) => theme.shadows.modal};
   animation: ${pop} 0.18s ease;
   &:focus { outline: none; }

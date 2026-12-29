@@ -6,7 +6,7 @@ import { Breadcrumbs } from "@/components/ui/Navigation";
 import { PageTitle } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Button";
 import { ROUTES } from "@/constants/routes";
-import { STORE } from "@/constants/store";
+import { useStoreInfo } from "@/hooks/useStoreInfo";
 import { Blocks, RichText } from "./RichText";
 
 const DOCS = [
@@ -17,6 +17,7 @@ const DOCS = [
 
 /** Términos, privacidad y devoluciones: índice lateral, resumen y secciones numeradas. */
 export function LegalPage({ title, content, before }) {
+  const store = useStoreInfo();
   return (
     <Main>
       <Breadcrumbs items={[{ label: "Inicio", to: ROUTES.home }, { label: title.replace(/\.$/, "") }]} />
@@ -33,8 +34,8 @@ export function LegalPage({ title, content, before }) {
           <ol>{content.sections.map((s, i) => <li key={s.id}><a href={`#${s.id}`}>{i + 1}. {s.title}</a></li>)}</ol>
           <Help>
             <h2>¿Tienes dudas?</h2>
-            <p>Te respondemos por WhatsApp {STORE.hours.toLowerCase()}.</p>
-            <Button size="sm" variant="outline" href={STORE.whatsappUrl}>Escríbenos</Button>
+            <p>Te respondemos por WhatsApp{store.hours ? ` ${store.hours.toLowerCase()}` : ""}.</p>
+            <Button size="sm" variant="outline" href={store.whatsappUrl}>Escríbenos</Button>
           </Help>
         </Toc>
         <Article>
@@ -63,13 +64,13 @@ const Docs = styled.nav`
     display: inline-flex; align-items: center; height: 2.5rem; padding: 0 1.125rem;
     border-radius: ${({ theme }) => theme.radii.pill}; border: 1px solid ${({ theme }) => theme.colors.border};
     font-size: 0.875rem; font-weight: 500; color: ${({ theme }) => theme.colors.ink};
-    &.active { background: ${({ theme }) => theme.colors.ink}; border-color: ${({ theme }) => theme.colors.ink}; color: ${({ theme }) => theme.colors.white}; }
+    &.active { background: ${({ theme }) => theme.colors.inkBg}; border-color: ${({ theme }) => theme.colors.inkBg}; color: ${({ theme }) => theme.colors.onPrimary}; }
   }
 `;
 const Layout = styled.div`
   display: grid; grid-template-columns: 17.5rem minmax(0, 1fr); gap: 3.5rem; align-items: start;
   margin-top: 3rem;
-  ${({ theme }) => theme.media.tablet} { grid-template-columns: 1fr; gap: 2rem; }
+  ${({ theme }) => theme.media.tablet} { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
 `;
 const Toc = styled.aside`
   position: sticky; top: 6rem;
@@ -91,6 +92,7 @@ const Summary = styled.div`
 `;
 export const Article = styled.article`
   max-width: 47.5rem;
+  min-width: 0;
   section { margin-top: 2.75rem; scroll-margin-top: 6rem; }
   h2 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.025em; }
   p, li { font-size: 1rem; line-height: 1.7; color: ${({ theme }) => theme.colors.textSecondary}; }
@@ -104,4 +106,18 @@ export const Article = styled.article`
   th { padding: 0.75rem; text-align: left; font-size: 0.8125rem; font-weight: 600; border-bottom: 1px solid ${({ theme }) => theme.colors.border}; }
   td { padding: 0.75rem; vertical-align: top; color: ${({ theme }) => theme.colors.textSecondary}; border-bottom: 1px solid ${({ theme }) => theme.colors.borderSoft}; }
   td:first-child { color: ${({ theme }) => theme.colors.ink}; font-weight: 500; }
+
+  /* Celular: cada fila es una tarjeta ("Costo  Bs. 15"), sin deslizar de costado.
+     Las celdas llevan data-label con el título de su columna. */
+  ${({ theme }) => theme.media.mobile} {
+    table { min-width: 0; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    tbody { display: flex; flex-direction: column; gap: 0.625rem; }
+    tr { display: block; padding: 0.375rem 1rem; border-radius: ${({ theme }) => theme.radii.lg}; background: ${({ theme }) => theme.colors.surfaceAlt}; }
+    td { display: flex; justify-content: space-between; gap: 1rem; padding: 0.5rem 0; text-align: right; }
+    td:last-child { border-bottom: 0; }
+    td::before { content: attr(data-label); flex-shrink: 0; text-align: left; font-size: 0.8125rem; font-weight: 600; color: ${({ theme }) => theme.colors.textMuted}; }
+    td:first-child { display: block; text-align: left; font-size: 1rem; font-weight: 700; }
+    td:first-child::before { display: none; }
+  }
 `;

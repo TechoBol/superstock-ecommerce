@@ -27,8 +27,8 @@ const List = styled.ul`
   li { display: flex; align-items: center; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid ${({ theme }) => theme.colors.border}; }
   li:last-child { border-bottom: 0; }
   li > div { flex: 1; min-width: 0; }
-  a { font-size: 0.9375rem; font-weight: 600; color: ${({ theme }) => theme.colors.ink}; }
+  a { font-size: 0.9375rem; font-weight: 600; color: ${({ theme }) => theme.colors.ink}; overflow-wrap: anywhere; }
   span { display: block; margin-top: 0.125rem; font-size: 0.875rem; color: ${({ theme }) => theme.colors.textSecondary}; }
   b { font-size: 1rem; font-weight: 700; white-space: nowrap; }
 `;
-const Thumb = styled.div`flex-shrink: 0; width: 4.5rem; font-size: 0.6875rem;`;
+const Thumb = styled.div`&& { flex: 0 0 4.5rem; } width: 4.5rem; font-size: 0.6875rem;`;

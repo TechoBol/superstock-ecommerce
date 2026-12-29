@@ -7,11 +7,10 @@ export const ROUTES = {
   search: (q) => (q ? `/buscar?q=${encodeURIComponent(q)}` : "/buscar"),
   favorites: "/favoritos",
   cart: "/carrito",
-  zone: "/zona-de-entrega",
+  zone: "/sucursal",
 
-  checkoutDelivery: "/checkout/entrega",
-  checkoutBilling: "/checkout/facturacion",
-  checkoutReview: "/checkout/revisar",
+  // Checkout en una sola página (las rutas viejas de 3 pasos redirigen acá)
+  checkout: "/checkout",
   payment: (code) => `/pago/${code}`,
   paymentDone: (code) => `/pago/${code}/confirmado`,
   paymentFailed: (code) => `/pago/${code}/no-completado`,
@@ -22,6 +21,8 @@ export const ROUTES = {
   recover: "/recuperar",
   recoverSent: "/recuperar/enviado",
   newPassword: "/recuperar/nueva",
+  verifyEmail: "/verificar-correo",
+  deleteAccount: "/eliminar-cuenta",
 
   account: "/cuenta",
   accountOrders: "/cuenta/pedidos",

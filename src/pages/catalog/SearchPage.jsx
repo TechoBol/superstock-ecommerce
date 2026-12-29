@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { SearchX } from "lucide-react";
 import { Main } from "@/components/ui/Layout";
 import { Breadcrumbs, Segmented } from "@/components/ui/Navigation";
-import { PageTitle, SectionTitle } from "@/components/ui/Typography";
+import { PageTitle, SectionTitle, typeTitle } from "@/components/ui/Typography";
 import { PillSelect } from "@/components/ui/Form";
 import { Button } from "@/components/ui/Button";
 import { CatalogResults } from "@/components/catalog/CatalogResults";
@@ -13,18 +13,19 @@ import { useCatalogFilters } from "@/hooks/useCatalogFilters";
 import { useAsync } from "@/hooks/useAsync";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { listProducts, getHome } from "@/services/catalogService";
-import { CATEGORIES } from "@/constants/categories";
+import { useCategories, categoryLabel } from "@/hooks/useCategories";
 import { ROUTES } from "@/constants/routes";
-import { SORT_OPTIONS, STORE } from "@/constants/store";
+import { SORT_OPTIONS } from "@/constants/store";
+import { useStoreInfo } from "@/hooks/useStoreInfo";
 
 const FACETS = [
-  { key: "type", label: "Tipo" },
   { key: "brand", label: "Marca" },
+  { key: "type", label: "Línea" },
 ];
 const SEARCH_SORT = [{ value: "relevance", label: "Más relevantes" }, ...SORT_OPTIONS.filter((o) => o.value !== "new")];
-const categoryName = (slug) => CATEGORIES.find((c) => c.slug === slug)?.longName ?? CATEGORIES.find((c) => c.slug === slug)?.name ?? slug;
 
 export default function SearchPage() {
+  const categories = useCategories();
   const [params, setParams] = useSearchParams();
   const q = params.get("q")?.trim() ?? "";
   const cat = params.get("cat") ?? "";
@@ -82,7 +83,7 @@ export default function SearchPage() {
             label="Categorías encontradas"
             value={cat}
             onChange={setCategory}
-            options={[{ value: "", label: `Todo (${allCount})` }, ...catCounts.map((c) => ({ value: c.value, label: `${categoryName(c.value)} (${c.count})` }))]}
+            options={[{ value: "", label: `Todo (${allCount})` }, ...catCounts.map((c) => ({ value: c.value, label: `${categoryLabel(categories, c.value)} (${c.count})` }))]}
           />
         </Cats>
       )}
@@ -93,6 +94,8 @@ export default function SearchPage() {
 }
 
 function NoResults({ q }) {
+  const categories = useCategories();
+  const store = useStoreInfo();
   const firstWord = q.split(/\s+/)[0];
   const { data } = useAsync(async () => {
     const similar = await listProducts({ q: firstWord, pageSize: 4 });
@@ -117,12 +120,12 @@ function NoResults({ q }) {
           <div>
             <h2>¿No lo encuentras?</h2>
             <p>Escríbenos qué necesitas y te decimos si lo tenemos o qué alternativa te sirve.</p>
-            <Button href={`${STORE.whatsappUrl}?text=${encodeURIComponent(`Hola, busco: ${q}`)}`}>Preguntar por WhatsApp</Button>
+            <Button href={`${store.whatsappUrl}?text=${encodeURIComponent(`Hola, busco: ${q}`)}`}>Preguntar por WhatsApp</Button>
           </div>
         </Tips>
         <h2>O explora por categoría</h2>
         <CatLinks>
-          {CATEGORIES.map((c) => <Button key={c.slug} variant="soft" to={ROUTES.category(c.slug)}>{c.longName ?? c.name}</Button>)}
+          {(categories ?? []).slice(0, 8).map((c) => <Button key={c.slug} variant="soft" to={ROUTES.category(c.slug)}>{c.longName ?? c.name}</Button>)}
           <Button variant="soft" to={ROUTES.offers}>Ofertas</Button>
         </CatLinks>
       </Empty>
@@ -160,8 +163,7 @@ const EmptyIcon = styled.div`
 `;
 const EmptyTitle = styled.h1`
   margin-top: 1.5rem;
-  font-size: 2.75rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1.1;
-  ${({ theme }) => theme.media.mobile} { font-size: 1.875rem; }
+  ${typeTitle}
 `;
 const Tips = styled.div`
   display: grid; grid-template-columns: repeat(auto-fit, minmax(17.5rem, 1fr)); gap: 1.25rem;

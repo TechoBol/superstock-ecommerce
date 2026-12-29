@@ -25,10 +25,12 @@ const Wrap = styled.span`
   ${({ theme }) => theme.media.mobile} { font-size: ${({ $size }) => ($size === "lg" ? "2rem" : "1.125rem")}; }
 `;
 const Now = styled.span`
+  white-space: nowrap;
   font-weight: 700;
   letter-spacing: -0.02em;
 `;
 const Old = styled.s`
+  white-space: nowrap;
   font-size: 0.875rem;
   font-weight: 500;
   color: ${({ theme }) => theme.colors.textMuted};

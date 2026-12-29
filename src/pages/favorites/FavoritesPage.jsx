@@ -18,7 +18,7 @@ import { setNotificationPref } from "@/services/accountService";
 import { useFavoritesStore } from "@/stores/favoritesStore";
 import { useIsLoggedIn } from "@/stores/authStore";
 import { notify } from "@/stores/uiStore";
-import { CATEGORIES } from "@/constants/categories";
+import { useCategories, categoryLabel } from "@/hooks/useCategories";
 import { ROUTES } from "@/constants/routes";
 import { formatBs, shortDay } from "@/utils/format";
 
@@ -73,7 +73,7 @@ function FavoritesList({ items, loggedIn }) {
 
   const share = async () => {
     const url = `${window.location.origin}${ROUTES.favorites}`;
-    const text = `Mis favoritos en SuperStock:\n${items.map((p) => `• ${p.name} — ${formatBs(p.price)}`).join("\n")}`;
+    const text = `Mis favoritos en Rhinocons:\n${items.map((p) => `• ${p.name} — ${formatBs(p.price)}`).join("\n")}`;
     if (navigator.share) await navigator.share({ title: "Mis favoritos", text, url }).catch(() => {});
     else {
       await navigator.clipboard.writeText(`${text}\n${url}`);
@@ -86,7 +86,8 @@ function FavoritesList({ items, loggedIn }) {
     if (loggedIn) await setNotificationPref("priceDrop", on).catch(() => {});
   };
 
-  const categoryName = (slug) => CATEGORIES.find((c) => c.slug === slug)?.longName ?? CATEGORIES.find((c) => c.slug === slug)?.name;
+  const categories = useCategories();
+  const categoryName = (slug) => categoryLabel(categories, slug);
 
   return (
     <Main>
@@ -177,13 +178,13 @@ function EmptyFavorites({ loggedIn }) {
         actions={
           loggedIn ? (
             <>
-              <Button size="lg" to={ROUTES.category("herramientas")}>Explorar herramientas</Button>
+              <Button size="lg" to={ROUTES.search("")}>Ver productos</Button>
               <Button size="lg" variant="outline" to={ROUTES.offers}>Ver ofertas</Button>
             </>
           ) : (
             <>
               <Button size="lg" to={ROUTES.login}>Iniciar sesión</Button>
-              <Button size="lg" variant="outline" to={ROUTES.category("herramientas")}>Explorar herramientas</Button>
+              <Button size="lg" variant="outline" to={ROUTES.search("")}>Ver productos</Button>
             </>
           )
         }

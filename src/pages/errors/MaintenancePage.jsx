@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { typeDisplay } from "@/components/ui/Typography";
 import { Wrench, MessageCircle } from "lucide-react";
 import { Logo } from "@/components/layout/Logo";
 import { SlimFooter } from "@/components/layout/Footer";
@@ -6,15 +7,18 @@ import { Button } from "@/components/ui/Button";
 import { useCountdown } from "@/hooks/useCountdown";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { ROUTES } from "@/constants/routes";
-import { STORE } from "@/constants/store";
+import { useStoreInfo } from "@/hooks/useStoreInfo";
 
 /**
- * Mantenimiento programado. La hora de regreso viene de VITE_MAINTENANCE_UNTIL
- * (ISO, ej. 2026-12-23T06:00); sin ella se muestra sin cuenta regresiva.
+ * Mantenimiento programado. La hora de regreso se configura en el panel
+ * (StoreSettings.maintenanceUntil) o con VITE_MAINTENANCE_UNTIL (ISO, ej.
+ * 2026-12-23T06:00); sin ella se muestra sin cuenta regresiva.
  */
-const UNTIL = import.meta.env.VITE_MAINTENANCE_UNTIL;
+const ENV_UNTIL = import.meta.env.VITE_MAINTENANCE_UNTIL;
 
 export default function MaintenancePage() {
+  const store = useStoreInfo();
+  const UNTIL = store.maintenanceUntil ?? ENV_UNTIL;
   useDocumentTitle("Mantenimiento");
   return (
     <Page>
@@ -28,7 +32,7 @@ export default function MaintenancePage() {
         </p>
         {UNTIL && <Timer until={UNTIL} />}
         <Ctas>
-          <Button size="lg" href={STORE.whatsappUrl}><MessageCircle size={18} aria-hidden="true" />Pedir por WhatsApp</Button>
+          <Button size="lg" href={store.whatsappUrl}><MessageCircle size={18} aria-hidden="true" />Pedir por WhatsApp</Button>
           <Button size="lg" variant="outline" to={ROUTES.contact}>Ver tienda y horarios</Button>
         </Ctas>
         <Note>Tu carrito y tus pedidos están guardados. Las entregas de hoy siguen su curso normal.</Note>
@@ -49,13 +53,13 @@ function Timer({ until }) {
   );
 }
 
-const Page = styled.div`min-height: 100vh; display: flex; flex-direction: column; background: ${({ theme }) => theme.colors.white};`;
+const Page = styled.div`min-height: 100vh; display: flex; flex-direction: column; background: ${({ theme }) => theme.colors.bg};`;
 const Bar = styled.header`padding: 1.125rem 1.5rem; border-bottom: 1px solid ${({ theme }) => theme.colors.borderSoft};`;
 const Body = styled.main`
   flex: 1; max-width: 40rem; margin: 0 auto; padding: 5rem 1.5rem; text-align: center;
-  h1 { margin-top: 1.5rem; font-size: 3rem; font-weight: 700; letter-spacing: -0.045em; line-height: 1.06; }
+  h1 { margin-top: 1.5rem; ${typeDisplay} }
   > p { margin-top: 1rem; font-size: 1.125rem; line-height: 1.55; color: ${({ theme }) => theme.colors.textSecondary}; b { color: ${({ theme }) => theme.colors.ink}; } }
-  ${({ theme }) => theme.media.mobile} { padding-top: 3rem; h1 { font-size: 2.125rem; } }
+  ${({ theme }) => theme.media.mobile} { padding-top: 3rem; }
 `;
 const Icon = styled.div`
   width: 5.5rem; height: 5.5rem; margin: 0 auto;
@@ -64,7 +68,7 @@ const Icon = styled.div`
 `;
 const Clock = styled.div`
   display: flex; justify-content: center; gap: 0.625rem; margin-top: 2rem;
-  > div { min-width: 5rem; padding: 0.875rem 0.5rem; border-radius: 1rem; background: ${({ theme }) => theme.colors.ink}; color: ${({ theme }) => theme.colors.white}; }
+  > div { min-width: 5rem; padding: 0.875rem 0.5rem; border-radius: 1rem; background: ${({ theme }) => theme.colors.inkBg}; color: ${({ theme }) => theme.colors.onPrimary}; }
   b { display: block; font-size: 2.125rem; font-weight: 700; font-variant-numeric: tabular-nums; }
   span { font-size: 0.75rem; color: ${({ theme }) => theme.colors.onDark}; }
 `;

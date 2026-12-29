@@ -41,7 +41,7 @@ const Steps = styled.ol`
   list-style: none; padding: 0; margin: 1.5rem 0 0;
   display: grid; grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr)); gap: 1rem;
   li { padding: 1.5rem; border-radius: ${({ theme }) => theme.radii.xl}; border: 1px solid ${({ theme }) => theme.colors.border}; }
-  span { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: ${({ theme }) => theme.colors.ink}; color: ${({ theme }) => theme.colors.white}; font-size: 0.875rem; font-weight: 700; }
+  span { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: ${({ theme }) => theme.colors.inkBg}; color: ${({ theme }) => theme.colors.onPrimary}; font-size: 0.875rem; font-weight: 700; }
   h3 { margin-top: 0.875rem; font-size: 1.0625rem; font-weight: 600; }
   p { margin-top: 0.375rem; font-size: 0.875rem; line-height: 1.55; color: ${({ theme }) => theme.colors.textSecondary}; }
 `;

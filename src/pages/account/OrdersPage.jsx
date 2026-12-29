@@ -39,11 +39,12 @@ export default function OrdersPage() {
   }, [orders, filter, query]);
 
   if (loading && !orders) return <PageLoader />;
-  const since = new Date(user.customerSince).toLocaleDateString("es-BO", { month: "long", year: "numeric" });
+  const sinceDate = new Date(user.customerSince ?? user.createdAt);
+  const since = Number.isNaN(sinceDate.getTime()) ? null : sinceDate.toLocaleDateString("es-BO", { month: "long", year: "numeric" });
 
   return (
     <>
-      <AccountHeader title="Mis pedidos." subtitle={`${pluralize(orders.length, "pedido", "pedidos")} desde ${since}`} />
+      <AccountHeader title="Mis pedidos." subtitle={`${pluralize(orders.length, "pedido", "pedidos")}${since ? ` desde ${since}` : ""}`} />
       <Toolbar>
         <Segmented
           label="Filtrar pedidos"
@@ -138,6 +139,7 @@ const SearchBox = styled.div`
 const List = styled.div`display: flex; flex-direction: column; gap: 0.875rem;`;
 const Row = styled.article`
   padding: 1.25rem 1.5rem; border-radius: ${({ theme }) => theme.radii.xl};
+  ${({ theme }) => theme.media.mobile} { padding: 1rem; }
   border: 1px solid ${({ theme }) => theme.colors.border};
 `;
 const Head = styled.div`
@@ -152,7 +154,15 @@ const Body = styled.div`
   > b { font-size: 1.125rem; font-weight: 700; white-space: nowrap; }
 `;
 const Thumbs = styled.div`display: flex; gap: 0.375rem; > div { width: 3.25rem; font-size: 0.5625rem; }`;
-const Actions = styled.div`display: flex; flex-wrap: wrap; gap: 0.5rem;`;
+const Actions = styled.div`
+  display: flex; flex-wrap: wrap; gap: 0.5rem;
+  /* Celular: botones en 2 columnas parejas ("Pagar con QR · Cancelar", "Factura · Comprar otra vez") */
+  ${({ theme }) => theme.media.mobile} {
+    flex: 1 1 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    > * { width: 100%; min-width: 0; }
+    > :only-child { grid-column: 1 / -1; }
+  }
+`;
 const Note = styled.p`
   margin-top: 0.875rem; padding-top: 0.75rem; border-top: 1px solid ${({ theme }) => theme.colors.borderSoft};
   font-size: 0.875rem; color: ${({ theme }) => theme.colors.textSecondary};

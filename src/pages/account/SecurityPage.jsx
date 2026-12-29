@@ -14,6 +14,7 @@ import { notify } from "@/stores/uiStore";
 import { ROUTES } from "@/constants/routes";
 import { confirmAction } from "@/utils/confirm";
 import { isStrongPassword } from "@/utils/validators";
+import { useAuthStore } from "@/stores/authStore";
 
 export default function SecurityPage() {
   useDocumentTitle("Seguridad");
@@ -28,6 +29,8 @@ export default function SecurityPage() {
 }
 
 function PasswordCard() {
+  const hasPassword = useAuthStore((s) => s.user?.hasPassword !== false);
+  const setUser = useAuthStore((s) => s.setUser);
   const [f, setF] = useState({ current: "", next: "", repeat: "" });
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
@@ -36,7 +39,7 @@ function PasswordCard() {
   const submit = async (e) => {
     e.preventDefault();
     const errs = {};
-    if (!f.current) errs.current = "Escribe tu contraseña actual.";
+    if (hasPassword && !f.current) errs.current = "Escribe tu contraseña actual.";
     if (!isStrongPassword(f.next)) errs.next = "La nueva contraseña no cumple los requisitos.";
     if (f.repeat !== f.next) errs.repeat = "Las contraseñas no coinciden.";
     setErrors(errs);
@@ -45,7 +48,8 @@ function PasswordCard() {
     try {
       await changePassword({ current: f.current, next: f.next });
       setF({ current: "", next: "", repeat: "" });
-      notify("Contraseña actualizada");
+      if (!hasPassword) setUser({ ...useAuthStore.getState().user, hasPassword: true });
+      notify(hasPassword ? "Contraseña actualizada" : "Contraseña creada");
     } catch (err) {
       setErrors({ current: err.message });
     } finally {
@@ -57,18 +61,22 @@ function PasswordCard() {
     <AccountCard>
       <Form onSubmit={submit} noValidate>
         <div>
-          <h2>Cambiar contraseña</h2>
-          <Muted>Te pediremos iniciar sesión de nuevo en tus otros dispositivos.</Muted>
+          <h2>{hasPassword ? "Cambiar contraseña" : "Crear contraseña"}</h2>
+          <Muted>
+            {hasPassword
+              ? "Te pediremos iniciar sesión de nuevo en tus otros dispositivos."
+              : "Entras con Google. Crea una contraseña para poder entrar también con tu correo."}
+          </Muted>
         </div>
         <FormGrid $cols={1}>
-          <Field label="Contraseña actual" error={errors.current}>{(p) => <PasswordInput {...p} autoComplete="current-password" value={f.current} onChange={set("current")} />}</Field>
+          {hasPassword && <Field label="Contraseña actual" error={errors.current}>{(p) => <PasswordInput {...p} autoComplete="current-password" value={f.current} onChange={set("current")} />}</Field>}
           <Field label="Nueva contraseña" error={errors.next}>
             {(p) => <><PasswordInput {...p} autoComplete="new-password" value={f.next} onChange={set("next")} /><PasswordChecklist value={f.next} /></>}
           </Field>
           <Field label="Repite la nueva contraseña" error={errors.repeat}>{(p) => <PasswordInput {...p} autoComplete="new-password" value={f.repeat} onChange={set("repeat")} />}</Field>
         </FormGrid>
         <Buttons>
-          <Button type="submit" loading={saving}>Actualizar contraseña</Button>
+          <Button type="submit" loading={saving}>{hasPassword ? "Actualizar contraseña" : "Crear contraseña"}</Button>
           <Link to={ROUTES.recover}>¿La olvidaste? Recupérala</Link>
         </Buttons>
       </Form>

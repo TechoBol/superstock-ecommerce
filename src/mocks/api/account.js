@@ -1,4 +1,5 @@
 import { db, save, userIdFromToken } from "../db";
+import { NOTIFICATION_PREFS } from "../account";
 import { ApiError } from "@/api/client";
 import { useAuthStore } from "@/stores/authStore";
 import { sleep } from "@/utils/sleep";
@@ -11,7 +12,7 @@ const uid = () => {
 
 const list = (table) => {
   const id = uid();
-  db()[table][id] ??= [];
+  db()[table][id] ??= table === "notifications" ? structuredClone(NOTIFICATION_PREFS) : [];
   return db()[table][id];
 };
 
@@ -22,6 +23,23 @@ export async function updateProfile(changes) {
   await sleep(300);
   const user = db().users.find((u) => u.id === uid());
   Object.assign(user, changes);
+  save();
+  const { password: _password, ...publicUser } = user;
+  return publicUser;
+}
+
+/** POST/DELETE /store/me/avatar */
+export async function setAvatar(blob) {
+  await sleep(300);
+  const user = db().users.find((u) => u.id === uid());
+  user.avatar = blob
+    ? await new Promise((resolve) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.readAsDataURL(blob);
+      })
+    : null;
+  user.avatarSource = blob ? "upload" : null;
   save();
   const { password: _password, ...publicUser } = user;
   return publicUser;

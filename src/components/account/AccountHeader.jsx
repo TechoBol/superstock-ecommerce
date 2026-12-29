@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { typeTitle } from "@/components/ui/Typography";
 
 /** Título de cada sección de la cuenta con acciones a la derecha. */
 export function AccountHeader({ title, subtitle, actions }) {
@@ -16,9 +17,8 @@ export function AccountHeader({ title, subtitle, actions }) {
 const Head = styled.div`
   display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem;
   margin-bottom: 2rem;
-  h1 { font-size: 2.5rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1.08; }
+  h1 { ${typeTitle} }
   p { margin-top: 0.5rem; font-size: 1rem; color: ${({ theme }) => theme.colors.textSecondary}; }
-  ${({ theme }) => theme.media.mobile} { h1 { font-size: 2rem; } }
 `;
 const Actions = styled.div`display: flex; flex-wrap: wrap; gap: 0.75rem;`;
 

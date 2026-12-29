@@ -17,12 +17,12 @@ const SIZES = {
 
 const VARIANTS = {
   primary: css`
-    background: ${({ theme }) => theme.colors.primary};
-    color: ${({ theme }) => theme.colors.white};
-    &:hover:not(:disabled) { background: ${({ theme }) => theme.colors.ink}; color: ${({ theme }) => theme.colors.white}; }
+    background: ${({ theme }) => theme.colors.primaryBg};
+    color: ${({ theme }) => theme.colors.onPrimary};
+    &:hover:not(:disabled) { background: ${({ theme }) => theme.colors.primaryBgHover}; color: ${({ theme }) => theme.colors.onPrimary}; }
   `,
   outline: css`
-    background: ${({ theme }) => theme.colors.white};
+    background: ${({ theme }) => theme.colors.bg};
     color: ${({ theme }) => theme.colors.primary};
     border-color: ${({ theme }) => theme.colors.primary};
     &:hover:not(:disabled) { background: ${({ theme }) => theme.colors.surface}; color: ${({ theme }) => theme.colors.primary}; }
@@ -35,17 +35,17 @@ const VARIANTS = {
   light: css`
     background: ${({ theme }) => theme.colors.surface};
     color: ${({ theme }) => theme.colors.ink};
-    &:hover:not(:disabled) { background: ${({ theme }) => theme.colors.white}; color: ${({ theme }) => theme.colors.ink}; }
+    &:hover:not(:disabled) { background: ${({ theme }) => theme.colors.bg}; color: ${({ theme }) => theme.colors.ink}; }
   `,
   ghost: css`
     background: transparent;
     color: ${({ theme, $onDark }) => ($onDark ? theme.colors.onDarkStrong : theme.colors.primary)};
     padding-left: 0.75rem;
     padding-right: 0.75rem;
-    &:hover:not(:disabled) { color: ${({ theme, $onDark }) => ($onDark ? theme.colors.white : theme.colors.ink)}; }
+    &:hover:not(:disabled) { color: ${({ theme, $onDark }) => ($onDark ? theme.colors.onPrimary : theme.colors.ink)}; }
   `,
   danger: css`
-    background: ${({ theme }) => theme.colors.white};
+    background: ${({ theme }) => theme.colors.bg};
     color: ${({ theme }) => theme.colors.danger};
     border-color: ${({ theme }) => theme.colors.danger};
     &:hover:not(:disabled) { background: ${({ theme }) => theme.colors.dangerBg}; color: ${({ theme }) => theme.colors.danger}; }
@@ -67,6 +67,7 @@ const base = css`
   ${({ $variant = "primary" }) => VARIANTS[$variant]}
   ${({ $block }) => $block && css`width: 100%;`}
   ${({ $grow }) => $grow && css`flex: ${$grow};`}
+  svg { flex-shrink: 0; }
   &:disabled { opacity: 0.55; }
 `;
 
@@ -110,7 +111,7 @@ export const IconButton = styled.button.attrs(({ type = "button" }) => ({ type }
   place-items: center;
   border: ${({ $bordered, theme }) => ($bordered ? `1px solid ${theme.colors.sage}` : "0")};
   border-radius: ${({ theme }) => theme.radii.pill};
-  background: ${({ $bordered, theme }) => ($bordered ? theme.colors.white : "transparent")};
+  background: ${({ $bordered, theme }) => ($bordered ? theme.colors.bg : "transparent")};
   color: ${({ theme }) => theme.colors.ink};
   transition: background-color 0.15s ease;
   &:hover { background: ${({ theme }) => theme.colors.surface}; color: ${({ theme }) => theme.colors.ink}; }

@@ -1,4 +1,5 @@
-import styled from "styled-components";
+import { useEffect, useRef } from "react";
+import styled, { useTheme } from "styled-components";
 import { Navigate, useParams } from "react-router-dom";
 import { CircleCheck, FileDown, MessageCircle, Mail } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -9,14 +10,30 @@ import { useOrder } from "@/hooks/useOrder";
 import { useAuthStore } from "@/stores/authStore";
 import { docLabel } from "@/constants/billing";
 import { ROUTES } from "@/constants/routes";
-import { STORE } from "@/constants/store";
+import { useStoreInfo } from "@/hooks/useStoreInfo";
 import { PaymentShell, Card, Ctas } from "./PaymentShell";
+import { celebrate, hasCelebrated, markCelebrated, originOf } from "@/utils/halo";
 
 export default function PaymentDonePage() {
+  const store = useStoreInfo();
   useDocumentTitle("Pago confirmado");
   const { code } = useParams();
   const { data: order, loading, error } = useOrder(code);
   const user = useAuthStore((s) => s.user);
+  const theme = useTheme();
+  const badge = useRef(null);
+  const paid = Boolean(order) && order.status !== "pending_payment";
+
+  // Primera vez que ve su pago confirmado: halo + confeti desde el check
+  useEffect(() => {
+    if (!paid || hasCelebrated(`paid:${code}`)) return undefined;
+    const id = window.setTimeout(() => {
+      markCelebrated(`paid:${code}`);
+      celebrate({ origin: originOf(badge.current), theme });
+    }, 650);
+    return () => window.clearTimeout(id);
+  }, [paid, code, theme]);
+
   if (loading && !order) return <PageLoader />;
   if (error) throw error;
   if (order.status === "pending_payment") return <Navigate to={ROUTES.payment(code)} replace />;
@@ -25,7 +42,7 @@ export default function PaymentDonePage() {
   const email = order.billing?.email || user?.email;
 
   return (
-    <PaymentShell order={order} icon={CircleCheck} tone="success" title={`¡Gracias${firstName ? `, ${firstName}` : ""}! Tu pago está confirmado.`}>
+    <PaymentShell order={order} icon={CircleCheck} tone="success" badgeRef={badge} title={`¡Gracias${firstName ? `, ${firstName}` : ""}! Tu pago está confirmado.`}>
       <Card>
         <h2>Estado de tu pedido</h2>
         <Timeline><OrderTimeline order={order} /></Timeline>
@@ -39,9 +56,9 @@ export default function PaymentDonePage() {
           <FileDown size={22} aria-hidden="true" />
           <span><b>Descargar factura PDF</b>{order.billing && <small>{docLabel(order.billing)}</small>}</span>
         </LinkCard>
-        <LinkCard href={STORE.whatsappUrl} target="_blank" rel="noreferrer">
+        <LinkCard href={store.whatsappUrl} target="_blank" rel="noreferrer">
           <MessageCircle size={22} aria-hidden="true" />
-          <span><b>Ayuda por WhatsApp</b><small>{STORE.hours}</small></span>
+          <span><b>Ayuda por WhatsApp</b><small>{store.hours}</small></span>
         </LinkCard>
       </Links>
       <Ctas>

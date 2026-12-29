@@ -7,7 +7,11 @@ import { sleep } from "@/utils/sleep";
 // En los mocks el banco "confirma" el pago solo, unos segundos después de generar el QR
 const MOCK_PAY_AFTER_MS = 15000;
 
-const currentUserId = () => userIdFromToken(useAuthStore.getState().token);
+// Con cuentas en el backend el token ya no es "mock-<id>": se usa el id del cliente
+const currentUserId = () => {
+  const { token, user } = useAuthStore.getState();
+  return userIdFromToken(token) ?? (token ? user?.id ?? null : null);
+};
 
 const allOrders = () => [...Object.values(db().orders).flat(), ...db().guestOrders];
 
@@ -70,6 +74,18 @@ export async function createQr(code) {
   return payment;
 }
 
+/** POST /store/orders/:code/test-pay → pago simulado (solo pruebas) */
+export async function testPay(code) {
+  await sleep(500);
+  const order = findOrder(code);
+  if (order.status !== "pending_payment") throw new ApiError("Este pedido ya no está pendiente de pago.", 409);
+  order.status = "paid";
+  order.paidAt = new Date().toISOString();
+  delete db().payments[code];
+  save();
+  return { ok: true, code, invoice: false };
+}
+
 /** GET /store/orders/:code/payment  → estado del pago (la página consulta cada pocos segundos) */
 export async function getPaymentStatus(code) {
   await sleep(200);
@@ -97,17 +113,4 @@ export async function cancelOrder(code) {
   return order;
 }
 
-// Cupones de ejemplo
-const COUPONS = {
-  BIENVENIDO: { code: "BIENVENIDO", label: "Bs. 50 de descuento en tu primera compra", amount: 50, minSubtotal: 300 },
-  FINDEANO: { code: "FINDEANO", label: "5% de descuento por Fin de año", percent: 5, minSubtotal: 0 },
-};
-
-/** POST /store/coupons/validate */
-export async function validateCoupon(code, subtotal) {
-  await sleep(300);
-  const coupon = COUPONS[String(code).trim().toUpperCase().replace("Ñ", "N")];
-  if (!coupon) throw new ApiError("Ese cupón no existe o ya venció.", 404);
-  if (subtotal < coupon.minSubtotal) throw new ApiError(`Este cupón es para compras desde Bs. ${coupon.minSubtotal}.`, 400);
-  return coupon;
-}
+/** POST /store/coupons/validate — los cupones llegan en la fase 3; hasta entonces no hay ninguno. */

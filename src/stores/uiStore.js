@@ -4,13 +4,13 @@ import { create } from "zustand";
 export const useUiStore = create((set) => ({
   miniCart: null,          // línea recién agregada → abre el mini carrito
   toast: null,             // { id, message, tone }
-  zonePicker: false,       // ventana "¿Dónde recibes tu pedido?"
+  branchPicker: false,     // ventana "¿Desde qué sucursal compras?"
   openMiniCart: (line) => set({ miniCart: line }),
   closeMiniCart: () => set({ miniCart: null }),
   showToast: (message, tone = "success") => set({ toast: { id: Date.now(), message, tone } }),
   hideToast: () => set({ toast: null }),
-  openZonePicker: () => set({ zonePicker: true }),
-  closeZonePicker: () => set({ zonePicker: false }),
+  openBranchPicker: () => set({ branchPicker: true }),
+  closeBranchPicker: () => set({ branchPicker: false }),
 }));
 
 /** Para usar fuera de componentes: notify("Guardado") */

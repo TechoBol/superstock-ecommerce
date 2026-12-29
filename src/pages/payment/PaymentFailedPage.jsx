@@ -6,12 +6,13 @@ import { Notice, PageLoader } from "@/components/ui/Feedback";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useOrder } from "@/hooks/useOrder";
 import { ROUTES } from "@/constants/routes";
-import { STORE } from "@/constants/store";
+import { useStoreInfo } from "@/hooks/useStoreInfo";
 import { formatBs } from "@/utils/format";
 import { orderTotal, reservedUntil, isToday } from "@/utils/orders";
 import { PaymentShell, Card, Steps, Ctas } from "./PaymentShell";
 
 export default function PaymentFailedPage() {
+  const store = useStoreInfo();
   useDocumentTitle("Pago no completado");
   const { code } = useParams();
   const { data: order, loading, error } = useOrder(code);
@@ -25,7 +26,7 @@ export default function PaymentFailedPage() {
     <PaymentShell order={order} icon={CircleX} tone="danger" title="No pudimos confirmar tu pago." statusLabel="Pago no completado">
       <Card>
         <Text>
-          Tu pedido no se perdió: los productos siguen reservados hasta las{" "}
+          Tu pedido no se perdió: lo guardamos hasta las{" "}
           <b>{until.toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit" })}{isToday(until) ? " de hoy" : ""}</b>. Puede haber pasado por alguno de estos motivos:
         </Text>
         <Steps>
@@ -35,7 +36,7 @@ export default function PaymentFailedPage() {
         </Steps>
         <Ctas>
           <Button size="lg" to={ROUTES.payment(order.code)}><RotateCw size={18} aria-hidden="true" />Intentar de nuevo</Button>
-          <Button size="lg" variant="outline" href={`${STORE.whatsappUrl}?text=${encodeURIComponent(`Hola, tuve un problema pagando el pedido ${order.code}.`)}`}>
+          <Button size="lg" variant="outline" href={`${store.whatsappUrl}?text=${encodeURIComponent(`Hola, tuve un problema pagando el pedido ${order.code}.`)}`}>
             <MessageCircle size={18} aria-hidden="true" />Ayuda por WhatsApp
           </Button>
         </Ctas>

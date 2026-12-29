@@ -73,8 +73,8 @@ const PageBtn = styled.button.attrs({ type: "button" })`
   border-radius: ${({ theme }) => theme.radii.pill};
   font-size: 0.9375rem;
   font-weight: 600;
-  background: ${({ $active, theme }) => ($active ? theme.colors.primary : theme.colors.surface)};
-  color: ${({ $active, theme }) => ($active ? theme.colors.white : theme.colors.ink)};
+  background: ${({ $active, theme }) => ($active ? theme.colors.primaryBg : theme.colors.surface)};
+  color: ${({ $active, theme }) => ($active ? theme.colors.onPrimary : theme.colors.ink)};
   &:disabled { opacity: 0.45; }
 `;
 const Ellipsis = styled.span`width: 1.75rem; display: grid; place-items: center; color: ${({ theme }) => theme.colors.textSecondary};`;
@@ -105,10 +105,10 @@ const SegmentRow = styled.div`
 export const Segment = styled.button`
   height: 2.5rem;
   padding: 0 1.125rem;
-  border: 1px solid ${({ $active, theme }) => ($active ? theme.colors.ink : theme.colors.sage)};
+  border: 1px solid ${({ $active, theme }) => ($active ? theme.colors.inkBg : theme.colors.sage)};
   border-radius: ${({ theme }) => theme.radii.pill};
-  background: ${({ $active, theme }) => ($active ? theme.colors.ink : theme.colors.white)};
-  color: ${({ $active, theme }) => ($active ? theme.colors.white : theme.colors.ink)};
+  background: ${({ $active, theme }) => ($active ? theme.colors.inkBg : theme.colors.bg)};
+  color: ${({ $active, theme }) => ($active ? theme.colors.onPrimary : theme.colors.ink)};
   font-size: 0.875rem;
   font-weight: 600;
   &:hover { border-color: ${({ theme }) => theme.colors.ink}; }
@@ -133,6 +133,9 @@ const TabList = styled.div`
   gap: 2rem;
   border-bottom: 1px solid ${({ theme }) => theme.colors.border};
   overflow-x: auto;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+  ${({ theme }) => theme.media.mobile} { gap: 1.25rem; button { font-size: 0.9375rem; white-space: nowrap; } }
 `;
 const Tab = styled.button`
   height: 3.25rem;

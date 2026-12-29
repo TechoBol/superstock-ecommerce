@@ -4,6 +4,7 @@ import { BadgeCheck } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input, Field, FormGrid } from "@/components/ui/Form";
 import { AccountHeader, AccountCard } from "@/components/account/AccountHeader";
+import { AvatarCard } from "@/components/account/AvatarCard";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { updateProfile } from "@/services/accountService";
 import { useAuthStore } from "@/stores/authStore";
@@ -46,13 +47,18 @@ export default function ProfilePage() {
 
   const disconnectGoogle = async () => {
     if (!confirmAction("¿Desconectar Google? Podrás seguir entrando con tu correo y contraseña.")) return;
-    setUser(await updateProfile({ google: null }));
-    notify("Google desconectado");
+    try {
+      setUser(await updateProfile({ google: null }));
+      notify("Google desconectado");
+    } catch (err) {
+      notify(err.message, "danger"); // p. ej. todavía no tiene contraseña
+    }
   };
 
   return (
     <>
       <AccountHeader title="Datos personales." subtitle="Con estos datos te contactamos por tus pedidos." />
+      <AvatarCard />
       <AccountCard>
         <Form onSubmit={save} noValidate>
           <h2>Tu información</h2>
@@ -97,11 +103,11 @@ const Connected = styled.div`
   display: flex; align-items: center; gap: 0.875rem; margin-top: 1.25rem;
   padding: 1rem 1.125rem; border-radius: 1rem; background: ${({ theme }) => theme.colors.surfaceAlt};
   > div { flex: 1; min-width: 0; }
-  b { display: block; font-size: 0.9375rem; font-weight: 600; }
-  span { display: block; font-size: 0.875rem; color: ${({ theme }) => theme.colors.textSecondary}; overflow-wrap: anywhere; }
+  > div b { display: block; font-size: 0.9375rem; font-weight: 600; }
+  > div span { display: block; font-size: 0.875rem; color: ${({ theme }) => theme.colors.textSecondary}; overflow-wrap: anywhere; }
 `;
 const G = styled.span`
   flex-shrink: 0; width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border-radius: 50%;
-  background: ${({ theme }) => theme.colors.white}; border: 1px solid ${({ theme }) => theme.colors.border};
-  font-weight: 700; color: ${({ theme }) => theme.colors.primary};
+  background: ${({ theme }) => theme.colors.bg}; border: 1px solid ${({ theme }) => theme.colors.border};
+  font-size: 1rem; font-weight: 700; line-height: 1; color: ${({ theme }) => theme.colors.primary};
 `;

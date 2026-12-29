@@ -30,7 +30,7 @@ export function Blocks({ blocks }) {
         <div key={i} className="table">
           <table>
             <thead><tr>{b.table.head.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
-            <tbody>{b.table.rows.map((r) => <tr key={r[0]}>{r.map((c, j) => <td key={j}><RichText text={c} /></td>)}</tr>)}</tbody>
+            <tbody>{b.table.rows.map((r) => <tr key={r[0]}>{r.map((c, j) => <td key={j} data-label={b.table.head[j]}><RichText text={c} /></td>)}</tr>)}</tbody>
           </table>
         </div>
       );

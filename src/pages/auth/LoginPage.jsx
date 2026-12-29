@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import styled from "styled-components";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
 import { Input, Field, CheckRow } from "@/components/ui/Form";
@@ -9,11 +8,15 @@ import { AuthShell, AuthForm, GoogleWrap, Or, Foot, FormError, PasswordInput } f
 import { GoogleButton } from "@/components/auth/GoogleButton";
 import { useAuthRedirect } from "@/hooks/useAuthRedirect";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import { getMe, login } from "@/services/authService";
-import { USE_MOCKS } from "@/api/config";
+import { exchangeGoogleCode, login } from "@/services/authService";
 import { ROUTES } from "@/constants/routes";
 import { isEmail } from "@/utils/validators";
-import { DEMO_USER, DEMO_PASSWORD } from "@/mocks/account";
+
+const GOOGLE_ERRORS = {
+  unavailable: "El ingreso con Google todavía no está disponible. Entra con tu correo.",
+  cancelled: "Cancelaste el ingreso con Google.",
+  failed: "No pudimos entrar con Google. Intenta de nuevo.",
+};
 
 export default function LoginPage() {
   useDocumentTitle("Iniciar sesión");
@@ -22,17 +25,18 @@ export default function LoginPage() {
   const done = useAuthRedirect();
   const [form, setForm] = useState({ email: location.state?.email ?? "", password: "", remember: true });
   const [errors, setErrors] = useState({});
-  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Vuelta del ingreso con Google: /ingresar?token=…
-  const googleToken = params.get("token");
+  // Vuelta del ingreso con Google: /ingresar?google=<código> o ?google_error=…
+  const googleCode = params.get("google");
+  const googleError = params.get("google_error");
+  const [error, setError] = useState(() => GOOGLE_ERRORS[googleError] ?? (googleError ? GOOGLE_ERRORS.failed : ""));
   useEffect(() => {
-    if (!googleToken) return;
-    getMe(googleToken)
-      .then((user) => done({ token: googleToken, user }))
+    if (!googleCode) return;
+    exchangeGoogleCode(googleCode)
+      .then((session) => done(session))
       .catch(() => setError("No pudimos entrar con Google. Intenta de nuevo."));
-  }, [googleToken]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [googleCode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const submit = async (e) => {
     e.preventDefault();
@@ -44,7 +48,7 @@ export default function LoginPage() {
     setLoading(true);
     setError("");
     try {
-      done(await login({ email: form.email, password: form.password }), form.remember);
+      done(await login({ email: form.email, password: form.password, remember: form.remember }), form.remember);
     } catch (err) {
       setError(err.message);
       setLoading(false);
@@ -72,11 +76,9 @@ export default function LoginPage() {
           <Link to={ROUTES.recover} state={{ email: form.email }}>¿Olvidaste tu contraseña?</Link>
         </Row>
         <Button type="submit" size="xl" block loading={loading}>Iniciar sesión</Button>
-        {USE_MOCKS && <Demo>Demo: {DEMO_USER.email} · {DEMO_PASSWORD}</Demo>}
       </AuthForm>
       <Foot>¿No tienes cuenta? <Link to={ROUTES.register} state={location.state}>Crear cuenta</Link></Foot>
     </AuthShell>
   );
 }
 
-const Demo = styled.p`text-align: center; font-size: 0.8125rem; color: ${({ theme }) => theme.colors.textMuted};`;

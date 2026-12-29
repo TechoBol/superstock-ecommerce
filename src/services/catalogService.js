@@ -1,30 +1,34 @@
 import { api } from "@/api/client";
-import { USE_MOCKS } from "@/api/config";
-import * as mock from "@/mocks/api/catalog";
+import { currentBranchId } from "@/stores/branchStore";
 
 /**
- * Catálogo. Cada función llama al API real o al mock con la misma forma de respuesta.
- * Los filtros se envían como query: ?type=Taladros&brand=Bosch&attrs.power=1 HP
+ * Catálogo: todo sale del backend (/api/store). Cada llamada envía
+ * ?branch=<id>: el stock y el envío son los de la sucursal elegida.
+ * Filtros como query: ?category=<marca>&type=<línea>&min=100
  */
 const toQuery = ({ filters = {}, delivery = [], ...rest }) => ({ ...rest, ...filters, delivery });
+const withBranch = (params = {}) => ({ ...params, branch: currentBranchId() });
 
-export const listProducts = (params) =>
-  USE_MOCKS ? mock.listProducts(params) : api.get("/store/products", { params: toQuery(params) });
+export const listProducts = (params) => api.get("/store/products", { params: withBranch(toQuery(params)) });
 
-export const getProduct = (slug) =>
-  USE_MOCKS ? mock.getProduct(slug) : api.get(`/store/products/${slug}`);
+export const getProduct = (slug) => api.get(`/store/products/${encodeURIComponent(slug)}`, { params: withBranch() });
 
 export const getProductsBySlugs = (slugs) =>
-  USE_MOCKS ? mock.getProductsBySlugs(slugs) : api.get("/store/products/by-slugs", { params: { slugs: slugs.join(",") } });
+  api.get("/store/products/by-slugs", { params: withBranch({ slugs: slugs.join(",") }) });
 
-export const getHome = () => (USE_MOCKS ? mock.getHome() : api.get("/store/home"));
+export const getHome = () => api.get("/store/home", { params: withBranch() });
 
-export const suggest = (q) => (USE_MOCKS ? mock.suggest(q) : api.get("/store/suggestions", { params: { q } }));
+/** Ofertas vigentes en la sucursal → [{ name, endsAt, count, maxDiscount }] */
+export const getCurrentOffers = () => api.get("/store/offers/current", { params: withBranch() });
 
-export const getZones = () => (USE_MOCKS ? mock.getZones() : api.get("/store/zones"));
+/** Banners de la portada → [{ id, title, text, image, buttonText, link }] */
+export const getBanners = () => api.get("/store/banners");
 
+export const suggest = (q) => api.get("/store/suggestions", { params: withBranch({ q }) });
+
+/** POST /store/products/:slug/stock-alert → { ok, already, branch } (409 IN_STOCK si ya hay stock) */
 export const requestStockAlert = (slug, email) =>
-  USE_MOCKS ? mock.requestStockAlert(slug, email) : api.post(`/store/products/${slug}/stock-alert`, { email });
+  api.post(`/store/products/${slug}/stock-alert`, { email, branch: currentBranchId() });
 
 /** Formulario de contacto → { ok, ticket } */
-export const sendContact = (data) => (USE_MOCKS ? mock.sendContact(data) : api.post("/store/contact", data));
+export const sendContact = (data) => api.post("/store/contact", data);

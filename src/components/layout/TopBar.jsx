@@ -1,21 +1,20 @@
 import styled from "styled-components";
 import { MapPin, ChevronDown } from "lucide-react";
-import { useZoneStore } from "@/stores/zoneStore";
 import { useUiStore } from "@/stores/uiStore";
-import { STORE } from "@/constants/store";
+import { useStoreInfo } from "@/hooks/useStoreInfo";
 
-/** Barra verde oscura: zona de entrega + beneficios. */
+/** Barra verde oscura: sucursal desde la que compras + beneficios. */
 export function TopBar() {
-  const zone = useZoneStore((s) => s.zone);
-  const openZonePicker = useUiStore((s) => s.openZonePicker);
+  const store = useStoreInfo();
+  const openBranchPicker = useUiStore((s) => s.openBranchPicker);
   return (
     <Bar>
-      <ZoneLink type="button" onClick={openZonePicker} aria-haspopup="dialog">
+      <ZoneLink type="button" onClick={openBranchPicker} aria-haspopup="dialog">
         <MapPin size={14} aria-hidden="true" />
-        Entregar en: {zone?.name ?? "elige tu zona"}
+        Comprando en: {store.branchName ?? "elige tu sucursal"}
         <ChevronDown size={14} aria-hidden="true" />
       </ZoneLink>
-      <Perks>Envío hasta {STORE.shippingRadiusKm} km · Paga con QR en segundos · Retiro gratis en tienda</Perks>
+      <Perks>Envío hasta {store.shippingRadiusKm} km · Paga con QR en segundos · Retiro gratis en tienda</Perks>
     </Bar>
   );
 }
@@ -27,7 +26,7 @@ const Bar = styled.div`
   justify-content: center;
   gap: 0.25rem 0.875rem;
   padding: 0.375rem 1rem;
-  background: ${({ theme }) => theme.colors.ink};
+  background: ${({ theme }) => theme.colors.inkBg};
   color: ${({ theme }) => theme.colors.onDarkStrong};
   font-size: 0.8125rem;
 `;
@@ -40,9 +39,9 @@ const ZoneLink = styled.button`
   padding: 0 0.75rem;
   border-radius: ${({ theme }) => theme.radii.pill};
   background: ${({ theme }) => theme.colors.onDarkGlass};
-  color: ${({ theme }) => theme.colors.white};
+  color: ${({ theme }) => theme.colors.onPrimary};
   font-weight: 600;
-  &:hover { color: ${({ theme }) => theme.colors.white}; background: rgba(238, 240, 229, 0.2); }
+  &:hover { color: ${({ theme }) => theme.colors.onPrimary}; background: ${({ theme }) => theme.colors.onDarkGlassHover}; }
 `;
 const Perks = styled.span`
   ${({ theme }) => theme.media.mobile} { display: none; }
