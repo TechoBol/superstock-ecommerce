@@ -23,6 +23,21 @@ export const theme = {
     danger: "#9A3B2B",
     dangerBg: "#F6E7E3",
   },
+  // Raspa y gana: lámina plateada, premio dorado y confeti
+  scratch: {
+    foilFrom: "#D9DCD3",
+    foilTo: "#A9B0A2",
+    foilShine: "rgba(255, 255, 255, 0.55)",
+    foilShineClear: "rgba(255, 255, 255, 0)",
+    foilSpeck: "rgba(255, 255, 255, 0.35)",
+    foilText: "#4E574C",
+    prize: "#B8892B",       // monto del premio y borde del ticket
+    prizeBg: "#FBF4E2",     // fondo del premio debajo de la lámina
+    prizeBorder: "#E9D7A8",
+    pulse: "#D9534F",       // punto "sin reclamar"
+    pulseClear: "rgba(217, 83, 79, 0)",
+    confetti: ["#304D30", "#B8892B", "#D9534F", "#5B8DEF", "#7BC47F"],
+  },
   font: {
     family: "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif",
     size: {

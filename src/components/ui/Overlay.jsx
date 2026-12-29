@@ -9,10 +9,16 @@ import { X } from "lucide-react";
  */
 function useOverlay(open, onClose) {
   const panel = useRef(null);
+  // onClose en un ref: si el padre pasa una función nueva en cada render (p. ej.
+  // al escribir en un input), el efecto no se repite ni le roba el foco al input
+  const closeRef = useRef(onClose);
+  useEffect(() => {
+    closeRef.current = onClose;
+  }, [onClose]);
   useEffect(() => {
     if (!open) return undefined;
     const previous = document.activeElement;
-    const onKey = (e) => e.key === "Escape" && onClose();
+    const onKey = (e) => e.key === "Escape" && closeRef.current?.();
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
     panel.current?.focus();
@@ -21,7 +27,7 @@ function useOverlay(open, onClose) {
       document.body.style.overflow = "";
       previous?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
   return panel;
 }
 

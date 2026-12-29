@@ -7,6 +7,7 @@ import { SearchBox } from "./SearchBox";
 import { MobileMenu } from "./MobileMenu";
 import { IconButton } from "@/components/ui/Button";
 import { useCartStore } from "@/stores/cartStore";
+import { useScratchStore } from "@/stores/scratchStore";
 import { useFavoritesStore } from "@/stores/favoritesStore";
 import { useIsLoggedIn } from "@/stores/authStore";
 import { useCategories } from "@/hooks/useCategories";
@@ -16,6 +17,8 @@ import { ROUTES } from "@/constants/routes";
 export function Header() {
   const categories = useCategories();
   const units = useCartStore((s) => s.units());
+  // Raspa y gana visto pero sin raspar: punto en el carrito
+  const scratchPending = useScratchStore((s) => s.status === "pending");
   const favorites = useFavoritesStore((s) => s.items.length);
   const loggedIn = useIsLoggedIn();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -44,9 +47,10 @@ export function Header() {
           <IconButton as={Link} to={ROUTES.favorites} aria-label={favorites ? `Favoritos, ${favorites} productos` : "Favoritos"}>
             <Heart size={20} strokeWidth={1.7} aria-hidden="true" />
           </IconButton>
-          <IconButton as={Link} to={ROUTES.cart} aria-label={`Carrito, ${units} productos`}>
+          <IconButton as={Link} to={ROUTES.cart} aria-label={`Carrito, ${units} productos${scratchPending ? ". Tienes un cupón sin reclamar" : ""}`}>
             <ShoppingBag size={20} strokeWidth={1.7} aria-hidden="true" />
             {units > 0 && <Count aria-hidden="true">{units > 99 ? "99+" : units}</Count>}
+            {scratchPending && <PrizeDot aria-hidden="true" title="Tienes un cupón sin reclamar" />}
           </IconButton>
         </Actions>
       </Inner>
@@ -130,4 +134,15 @@ const Dot = styled.span`
   border-radius: 50%;
   border: 2px solid ${({ theme }) => theme.colors.white};
   background: ${({ theme }) => theme.colors.primary};
+`;
+
+const PrizeDot = styled.span`
+  position: absolute;
+  bottom: 0.375rem;
+  right: 0.375rem;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: ${({ theme }) => theme.scratch.pulse};
+  border: 2px solid ${({ theme }) => theme.colors.white};
 `;

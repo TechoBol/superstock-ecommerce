@@ -11,6 +11,7 @@ import { Badge, PageLoader, EmptyState } from "@/components/ui/Feedback";
 import { QtyStepper } from "@/components/ui/QtyStepper";
 import { Modal, CloseButton, OverlayHeader } from "@/components/ui/Overlay";
 import { FavoriteButton } from "@/components/product/FavoriteButton";
+import { ShareButton } from "@/components/product/ShareButton";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductGrid } from "@/components/product/ProductGrid";
 import { Price } from "@/components/product/Price";
@@ -166,6 +167,7 @@ function ProductDetail({ product, related }) {
               </>
             )}
             <FavoriteButton product={product} variant="bordered" />
+            <ShareButton product={product} price={price} />
           </Ctas>
 
           <Perks>

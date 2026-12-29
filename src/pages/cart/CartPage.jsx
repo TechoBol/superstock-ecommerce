@@ -18,6 +18,7 @@ import { useCartSync } from "@/hooks/useCartSync";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { getHome, getProduct, requestStockAlert } from "@/services/catalogService";
 import { validateCoupon } from "@/services/orderService";
+import { useScratchStore } from "@/stores/scratchStore";
 import { payableItems, useCartStore } from "@/stores/cartStore";
 import { useFavoritesStore } from "@/stores/favoritesStore";
 import { useAuthStore } from "@/stores/authStore";
@@ -160,14 +161,17 @@ function Coupon({ coupon, onApply, subtotal }) {
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  // Cupón ganado en el raspa y gana: se ofrece aplicarlo con un toque
+  const won = useScratchStore((s) => (s.status === "revealed" ? s.coupon : null));
 
-  const apply = async (e) => {
-    e.preventDefault();
-    if (!code.trim()) return;
+  const apply = async (e, override) => {
+    e?.preventDefault();
+    const value = (override ?? code).trim();
+    if (!value) return;
     setLoading(true);
     setError("");
     try {
-      onApply(await validateCoupon(code, subtotal));
+      onApply(await validateCoupon(value, subtotal));
       setCode("");
     } catch (err) {
       setError(err.message);
@@ -185,12 +189,20 @@ function Coupon({ coupon, onApply, subtotal }) {
     );
   }
   return (
+    <>
+    {won && (
+      <WonCoupon>
+        <span>Ganaste el cupón <b>{won.code}</b> · {won.label}</span>
+        <LinkButton onClick={() => apply(null, won.code)}>Aplicar</LinkButton>
+      </WonCoupon>
+    )}
     <CouponForm onSubmit={apply}>
       <label htmlFor="cupon" className="sr-only">Cupón de descuento</label>
       <Input id="cupon" placeholder="¿Tienes un cupón?" value={code} onChange={(e) => setCode(e.target.value)} $invalid={Boolean(error)} aria-describedby={error ? "cupon-err" : undefined} />
       <Button type="submit" variant="outline" loading={loading}>Aplicar</Button>
       {error && <CouponError id="cupon-err" role="alert">{error}</CouponError>}
     </CouponForm>
+    </>
   );
 }
 
@@ -290,4 +302,13 @@ const Recs = styled.section`
   margin-top: 5rem;
   > p { margin: 0.5rem 0 2rem; font-size: 1.0625rem; color: ${({ theme }) => theme.colors.textSecondary}; }
   > h2 + div { margin-top: 2rem; }
+`;
+const WonCoupon = styled.div`
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+  margin-top: 1.25rem; padding: 0.75rem 1rem;
+  border-radius: ${({ theme }) => theme.radii.sm};
+  background: ${({ theme }) => theme.scratch.prizeBg};
+  border: 1px dashed ${({ theme }) => theme.scratch.prizeBorder};
+  font-size: 0.875rem;
+  b { font-weight: 700; letter-spacing: 0.04em; }
 `;

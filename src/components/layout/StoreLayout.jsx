@@ -5,6 +5,7 @@ import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { MiniCart } from "./MiniCart";
 import { BranchModal } from "@/components/branch/BranchModal";
+import { ScratchPromo } from "@/components/promo/ScratchPromo";
 import { useBranchStore } from "@/stores/branchStore";
 import { useStoreInfo } from "@/hooks/useStoreInfo";
 import { ROUTES } from "@/constants/routes";
@@ -28,6 +29,7 @@ export function StoreLayout() {
       <Footer />
       <MiniCart />
       <BranchModal />
+      <ScratchPromo />
     </>
   );
 }

@@ -111,7 +111,8 @@ function ContactForm() {
     e.preventDefault();
     const errs = {};
     if (!f.name.trim()) errs.name = "Escribe tu nombre.";
-    if (!isPhone(f.phone) && !isEmail(f.email)) errs.phone = "Déjanos un celular o un correo para responderte.";
+    if (f.phone.trim() && !isPhone(f.phone)) errs.phone = "Revisa el número (8 dígitos, empieza en 6 o 7).";
+    else if (!f.phone.trim() && !isEmail(f.email)) errs.phone = "Déjanos un celular o un correo para responderte.";
     if (f.email && !isEmail(f.email)) errs.email = "Revisa el correo.";
     if (f.message.trim().length < 10) errs.message = "Cuéntanos un poco más (mínimo 10 caracteres).";
     if (!f.accept) errs.accept = "Necesitamos tu permiso para responderte.";

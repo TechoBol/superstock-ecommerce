@@ -26,9 +26,9 @@ export const getBanners = () => api.get("/store/banners");
 
 export const suggest = (q) => api.get("/store/suggestions", { params: withBranch({ q }) });
 
-/** POST /store/products/:slug/stock-alert (fase 3: aún no existe en el backend) */
+/** POST /store/products/:slug/stock-alert → { ok, already, branch } (409 IN_STOCK si ya hay stock) */
 export const requestStockAlert = (slug, email) =>
   api.post(`/store/products/${slug}/stock-alert`, { email, branch: currentBranchId() });
 
-/** Formulario de contacto → { ok, ticket } (fase 3: aún no existe en el backend) */
+/** Formulario de contacto → { ok, ticket } */
 export const sendContact = (data) => api.post("/store/contact", data);
