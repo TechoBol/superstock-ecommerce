@@ -7,7 +7,11 @@ import { sleep } from "@/utils/sleep";
 // En los mocks el banco "confirma" el pago solo, unos segundos después de generar el QR
 const MOCK_PAY_AFTER_MS = 15000;
 
-const currentUserId = () => userIdFromToken(useAuthStore.getState().token);
+// Con cuentas en el backend el token ya no es "mock-<id>": se usa el id del cliente
+const currentUserId = () => {
+  const { token, user } = useAuthStore.getState();
+  return userIdFromToken(token) ?? (token ? user?.id ?? null : null);
+};
 
 const allOrders = () => [...Object.values(db().orders).flat(), ...db().guestOrders];
 
@@ -68,6 +72,18 @@ export async function createQr(code) {
   db().payments[code] = payment;
   save();
   return payment;
+}
+
+/** POST /store/orders/:code/test-pay → pago simulado (solo pruebas) */
+export async function testPay(code) {
+  await sleep(500);
+  const order = findOrder(code);
+  if (order.status !== "pending_payment") throw new ApiError("Este pedido ya no está pendiente de pago.", 409);
+  order.status = "paid";
+  order.paidAt = new Date().toISOString();
+  delete db().payments[code];
+  save();
+  return { ok: true, code, invoice: false };
 }
 
 /** GET /store/orders/:code/payment  → estado del pago (la página consulta cada pocos segundos) */

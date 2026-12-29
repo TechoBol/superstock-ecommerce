@@ -74,7 +74,7 @@ function Related({ slug }) {
 const Title = styled.span`display: flex; align-items: center; gap: 0.625rem;`;
 const CheckDot = styled.span`
   width: 1.75rem; height: 1.75rem; display: grid; place-items: center;
-  border-radius: 50%; background: ${({ theme }) => theme.colors.primary}; color: ${({ theme }) => theme.colors.white};
+  border-radius: 50%; background: ${({ theme }) => theme.colors.primaryBg}; color: ${({ theme }) => theme.colors.onPrimary};
 `;
 const Added = styled.div`
   display: flex; gap: 1rem; padding: 1.5rem;

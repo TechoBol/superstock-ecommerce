@@ -1,10 +1,11 @@
 import { useState } from "react";
 import styled from "styled-components";
+import { typeTitle } from "@/components/ui/Typography";
 import { Heart, Package, FileText, Eye, EyeOff, Check } from "lucide-react";
 import { Input } from "@/components/ui/Form";
 import { passwordRules } from "@/utils/validators";
 
-/** Dos columnas: formulario + panel "Tu cuenta SuperStock" con los beneficios. */
+/** Dos columnas: formulario + panel "Tu cuenta Rhinocons" con los beneficios. */
 export function AuthShell({ icon: Icon, title, subtitle, children }) {
   return (
     <Wrap>
@@ -15,7 +16,7 @@ export function AuthShell({ icon: Icon, title, subtitle, children }) {
         {children}
       </Main>
       <Benefits>
-        <p>Tu cuenta SuperStock</p>
+        <p>Tu cuenta Rhinocons</p>
         <h2>Compra más rápido. Sigue cada pedido.</h2>
         <ul>
           <li><Heart size={22} aria-hidden="true" /><span><b>Favoritos en todos tus dispositivos</b>Guarda productos y te avisamos si bajan de precio.</span></li>
@@ -75,8 +76,7 @@ const Wrap = styled.div`
 `;
 const Main = styled.div`
   flex: 1 1 24rem; min-width: 0; max-width: 27.5rem; margin: 0 auto;
-  h1 { font-size: 2.5rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1.08; }
-  ${({ theme }) => theme.media.mobile} { h1 { font-size: 2rem; } }
+  h1 { ${typeTitle} }
 `;
 const Sub = styled.p`margin-top: 0.625rem; font-size: 1rem; line-height: 1.55; color: ${({ theme }) => theme.colors.textSecondary};`;
 const IconCircle = styled.div`
@@ -87,13 +87,13 @@ const IconCircle = styled.div`
 const Benefits = styled.aside`
   flex: 1 1 22rem; min-width: 0;
   padding: 2.5rem; border-radius: ${({ theme }) => theme.radii["3xl"]};
-  background: ${({ theme }) => theme.colors.ink}; color: ${({ theme }) => theme.colors.onDarkStrong};
-  > p { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: ${({ theme }) => theme.colors.sage}; }
-  h2 { margin-top: 0.75rem; font-size: 2rem; line-height: 1.1; font-weight: 700; letter-spacing: -0.035em; color: ${({ theme }) => theme.colors.white}; }
+  background: ${({ theme }) => theme.colors.inkBg}; color: ${({ theme }) => theme.colors.onDarkStrong};
+  > p { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: ${({ theme }) => theme.colors.onDark}; }
+  h2 { margin-top: 0.75rem; font-size: 2rem; line-height: 1.1; font-weight: 700; letter-spacing: -0.035em; color: ${({ theme }) => theme.colors.onPrimary}; }
   ul { list-style: none; padding: 0; margin: 2rem 0 0; display: flex; flex-direction: column; gap: 1.375rem; }
   li { display: flex; gap: 0.875rem; }
-  svg { flex-shrink: 0; color: ${({ theme }) => theme.colors.sage}; }
-  b { display: block; font-size: 1rem; font-weight: 600; color: ${({ theme }) => theme.colors.white}; }
+  svg { flex-shrink: 0; color: ${({ theme }) => theme.colors.onDark}; }
+  b { display: block; font-size: 1rem; font-weight: 600; color: ${({ theme }) => theme.colors.onPrimary}; }
   span { font-size: 0.875rem; line-height: 1.5; color: ${({ theme }) => theme.colors.onDark}; }
   ${({ theme }) => theme.media.tablet} { display: none; }
 `;

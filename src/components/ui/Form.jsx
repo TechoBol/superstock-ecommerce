@@ -1,6 +1,6 @@
-import { useId } from "react";
+import { Children, isValidElement, useId } from "react";
 import styled, { css } from "styled-components";
-import { ChevronDown } from "lucide-react";
+import { Autocomplete } from "./Autocomplete";
 
 const control = css`
   width: 100%;
@@ -8,7 +8,7 @@ const control = css`
   padding: 0 0.875rem;
   border: 1px solid ${({ theme, $invalid }) => ($invalid ? theme.colors.danger : theme.colors.sage)};
   border-radius: ${({ theme }) => theme.radii.sm};
-  background: ${({ theme }) => theme.colors.white};
+  background: ${({ theme }) => theme.colors.bg};
   font-size: 0.9375rem;
   color: ${({ theme }) => theme.colors.ink};
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -20,33 +20,42 @@ const control = css`
 export const Input = styled.input`${control}`;
 export const Textarea = styled.textarea`${control} height: auto; min-height: 6rem; padding: 0.75rem 0.875rem; resize: vertical;`;
 
-const SelectWrap = styled.div`
-  position: relative;
-  svg { position: absolute; right: 0.875rem; top: 50%; transform: translateY(-50%); pointer-events: none; color: ${({ theme }) => theme.colors.textSecondary}; }
-`;
-const NativeSelect = styled.select`${control} appearance: none; padding-right: 2.5rem; font-weight: 500;`;
+/** <option> hijos → [{ value, label }] (así Select / PillSelect se usan igual que un <select>). */
+const optionsFrom = (children) =>
+  Children.toArray(children)
+    .filter(isValidElement)
+    .map((o) => {
+      const label = Children.toArray(o.props.children).join("");
+      return { value: o.props.value ?? label, label };
+    });
 
-export function Select({ children, ...props }) {
+/**
+ * Select de formulario: por dentro es un Autocomplete (se escribe para filtrar).
+ * Se usa como un <select>: <option> hijos y onChange(e) con e.target.value.
+ */
+export function Select({ children, onChange, name, ...props }) {
   return (
-    <SelectWrap>
-      <NativeSelect {...props}>{children}</NativeSelect>
-      <ChevronDown size={18} aria-hidden="true" />
-    </SelectWrap>
+    <Autocomplete
+      {...props}
+      name={name}
+      options={optionsFrom(children)}
+      onChange={(value) => onChange?.({ target: { value, name } })}
+    />
   );
 }
 
-/** Select tipo píldora de "Ordenar por" */
-export const PillSelect = styled.select`
-  height: 2.75rem;
-  padding: 0 2.25rem 0 0.875rem;
-  border: 1px solid ${({ theme }) => theme.colors.sage};
-  border-radius: ${({ theme }) => theme.radii.pill};
-  background: ${({ theme }) => theme.colors.white} url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%234A5E4A' stroke-width='2'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 0.75rem center;
-  appearance: none;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  color: ${({ theme }) => theme.colors.ink};
-`;
+/** Select tipo píldora de "Ordenar por" (también Autocomplete). */
+export function PillSelect({ children, onChange, name, ...props }) {
+  return (
+    <Autocomplete
+      {...props}
+      name={name}
+      variant="pill"
+      options={optionsFrom(children)}
+      onChange={(value) => onChange?.({ target: { value, name } })}
+    />
+  );
+}
 
 export const Label = styled.label`
   display: block;
@@ -139,7 +148,7 @@ const RadioCardBox = styled.label`
   border-radius: 1rem;
   border: ${({ $checked, theme }) => ($checked ? `2px solid ${theme.colors.primary}` : `1px solid ${theme.colors.sage}`)};
   padding: ${({ $checked }) => ($checked ? "calc(0.875rem - 1px) calc(1rem - 1px)" : "0.875rem 1rem")};
-  background: ${({ theme }) => theme.colors.white};
+  background: ${({ theme }) => theme.colors.bg};
   cursor: pointer;
   input { flex-shrink: 0; width: 1.125rem; height: 1.125rem; margin: 0.125rem 0 0; }
 `;
@@ -164,12 +173,12 @@ const SwitchTrack = styled.button`
   height: 2rem;
   border: 0;
   border-radius: ${({ theme }) => theme.radii.pill};
-  background: ${({ $on, theme }) => ($on ? theme.colors.primary : theme.colors.sage)};
+  background: ${({ $on, theme }) => ($on ? theme.colors.primaryBg : theme.colors.sage)};
   transition: background-color 0.15s ease;
   span {
     position: absolute; top: 0.1875rem; left: ${({ $on }) => ($on ? "1.4375rem" : "0.1875rem")};
     width: 1.625rem; height: 1.625rem; border-radius: 50%;
-    background: ${({ theme }) => theme.colors.white};
+    background: ${({ theme }) => theme.colors.bg};
     box-shadow: ${({ theme }) => theme.shadows.control};
     transition: left 0.15s ease;
   }

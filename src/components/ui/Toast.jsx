@@ -43,8 +43,8 @@ const Pill = styled.div`
   gap: 0.625rem;
   padding: 0.875rem 1.25rem;
   border-radius: ${({ theme }) => theme.radii.pill};
-  background: ${({ theme, $tone }) => ($tone === "danger" ? theme.colors.danger : theme.colors.ink)};
-  color: ${({ theme }) => theme.colors.white};
+  background: ${({ theme, $tone }) => ($tone === "danger" ? theme.colors.danger : theme.colors.inkBg)};
+  color: ${({ theme }) => theme.colors.onPrimary};
   font-size: 0.9375rem;
   font-weight: 500;
   box-shadow: ${({ theme }) => theme.shadows.modal};

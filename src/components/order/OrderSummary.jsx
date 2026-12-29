@@ -64,11 +64,11 @@ const Lines = styled.ul`
   display: flex; flex-direction: column; gap: 0.875rem;
   li { display: flex; align-items: center; gap: 0.875rem; }
   li > div { flex: 1; min-width: 0; }
-  b { display: block; font-size: 0.875rem; font-weight: 600; line-height: 1.35; }
+  b { display: block; font-size: 0.875rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
   span { display: block; margin-top: 0.125rem; font-size: 0.8125rem; color: ${({ theme }) => theme.colors.textSecondary}; }
   strong { font-size: 0.9375rem; font-weight: 600; white-space: nowrap; }
 `;
-const Thumb = styled.div`flex-shrink: 0; width: 3.5rem; font-size: 0.625rem;`;
+const Thumb = styled.div`&& { flex: 0 0 3.5rem; } width: 3.5rem; font-size: 0.625rem;`;
 const Totals = styled.div`
   margin-top: 1.25rem; padding-top: 1.25rem;
   border-top: 1px solid ${({ theme }) => theme.colors.border};

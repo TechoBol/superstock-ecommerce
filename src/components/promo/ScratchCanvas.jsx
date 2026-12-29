@@ -9,17 +9,17 @@ const SAMPLE_STEP = 10; // cada cuántos px se mide lo raspado
  * Lámina plateada para raspar con el dedo o el mouse (canvas propio, sin
  * librerías). Debajo va el premio (children). Al raspar la mitad se descubre
  * sola. `revealed` la quita desde afuera (botón "Revelar sin raspar").
- * onStart: primer toque · onComplete: quedó descubierta.
+ * onStart: primer toque · onComplete: quedó descubierta · onScratchAt(x, y): por dónde va el dedo (pantalla).
  */
-export function ScratchCanvas({ revealed, onStart, onComplete, label = "Raspa aquí", children }) {
+export function ScratchCanvas({ revealed, onStart, onComplete, onScratchAt, label = "Raspa aquí", children }) {
   const theme = useTheme();
   const wrap = useRef(null);
   const canvas = useRef(null);
   const state = useRef({ drawing: false, last: null, started: false, done: false, moves: 0 });
-  const callbacks = useRef({ onStart, onComplete });
+  const callbacks = useRef({ onStart, onComplete, onScratchAt });
   useEffect(() => {
-    callbacks.current = { onStart, onComplete };
-  }, [onStart, onComplete]);
+    callbacks.current = { onStart, onComplete, onScratchAt };
+  }, [onStart, onComplete, onScratchAt]);
 
   // Dibuja la lámina (y la vuelve a dibujar si cambia el tamaño antes de raspar)
   useEffect(() => {
@@ -134,6 +134,7 @@ export function ScratchCanvas({ revealed, onStart, onComplete, label = "Raspa aq
       callbacks.current.onStart?.();
     }
     scratch(p, { x: p.x + 0.1, y: p.y + 0.1 });
+    callbacks.current.onScratchAt?.(e.clientX, e.clientY);
   };
 
   const onMove = (e) => {
@@ -141,6 +142,7 @@ export function ScratchCanvas({ revealed, onStart, onComplete, label = "Raspa aq
     const p = point(e);
     scratch(state.current.last, p);
     state.current.last = p;
+    callbacks.current.onScratchAt?.(e.clientX, e.clientY);
     state.current.moves += 1;
     if (state.current.moves % 8 === 0 && scratchedRatio() >= REVEAL_AT) finish();
   };

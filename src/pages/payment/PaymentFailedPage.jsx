@@ -26,7 +26,7 @@ export default function PaymentFailedPage() {
     <PaymentShell order={order} icon={CircleX} tone="danger" title="No pudimos confirmar tu pago." statusLabel="Pago no completado">
       <Card>
         <Text>
-          Tu pedido no se perdió: los productos siguen reservados hasta las{" "}
+          Tu pedido no se perdió: lo guardamos hasta las{" "}
           <b>{until.toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit" })}{isToday(until) ? " de hoy" : ""}</b>. Puede haber pasado por alguno de estos motivos:
         </Text>
         <Steps>

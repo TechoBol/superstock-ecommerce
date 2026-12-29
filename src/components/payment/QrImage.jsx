@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import styled from "styled-components";
+import styled, { useTheme } from "styled-components";
 
 /**
  * Muestra el QR del banco. El backend devuelve la imagen (`image`, data URL o URL);
@@ -11,6 +11,7 @@ export function QrImage({ image, payload, size = "15rem" }) {
 }
 
 function FakeQr({ payload = "", size }) {
+  const { qr } = useTheme(); // siempre oscuro sobre blanco (también en modo oscuro), así lo leen los bancos
   const N = 25;
   const cells = useMemo(() => {
     let h = 2166136261;
@@ -28,15 +29,15 @@ function FakeQr({ payload = "", size }) {
   }, [payload]);
   const finder = (x, y) => (
     <g key={`${x}-${y}`}>
-      <rect x={x} y={y} width="7" height="7" fill="currentColor" />
-      <rect x={x + 1} y={y + 1} width="5" height="5" fill="#fff" />
-      <rect x={x + 2} y={y + 2} width="3" height="3" fill="currentColor" />
+      <rect x={x} y={y} width="7" height="7" fill={qr.fg} />
+      <rect x={x + 1} y={y + 1} width="5" height="5" fill={qr.bg} />
+      <rect x={x + 2} y={y + 2} width="3" height="3" fill={qr.fg} />
     </g>
   );
   return (
     <svg viewBox={`-2 -2 ${N + 4} ${N + 4}`} width={size} height={size} role="img" aria-label="QR de pago (ejemplo)" shapeRendering="crispEdges">
-      <rect x="-2" y="-2" width={N + 4} height={N + 4} fill="#fff" />
-      {cells.map(([x, y]) => <rect key={`${x}.${y}`} x={x} y={y} width="1" height="1" fill="currentColor" />)}
+      <rect x="-2" y="-2" width={N + 4} height={N + 4} fill={qr.bg} />
+      {cells.map(([x, y]) => <rect key={`${x}.${y}`} x={x} y={y} width="1" height="1" fill={qr.fg} />)}
       {finder(0, 0)}{finder(N - 7, 0)}{finder(0, N - 7)}
     </svg>
   );

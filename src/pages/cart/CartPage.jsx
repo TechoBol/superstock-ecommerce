@@ -1,5 +1,5 @@
 import { useState } from "react";
-import styled from "styled-components";
+import styled, { useTheme } from "styled-components";
 import { Link } from "react-router-dom";
 import { ShoppingBag, Trash2, RefreshCw, QrCode, FileText } from "lucide-react";
 import { Main, SplitLayout, StickyAside } from "@/components/ui/Layout";
@@ -8,6 +8,8 @@ import { PageTitle, PageSubtitle, SectionTitle } from "@/components/ui/Typograph
 import { Button, IconButton, LinkButton, TextLink } from "@/components/ui/Button";
 import { Input, RadioCard } from "@/components/ui/Form";
 import { Badge, EmptyState, Notice } from "@/components/ui/Feedback";
+import { PaymentsPausedNotice } from "@/components/payment/PaymentsPausedNotice";
+import { usePaymentsPaused } from "@/hooks/usePaymentsPaused";
 import { Picture } from "@/components/ui/Picture";
 import { QtyStepper } from "@/components/ui/QtyStepper";
 import { ProductCard } from "@/components/product/ProductCard";
@@ -26,6 +28,7 @@ import { notify, useUiStore } from "@/stores/uiStore";
 import { ROUTES } from "@/constants/routes";
 import { useStoreInfo } from "@/hooks/useStoreInfo";
 import { cartTotals } from "@/utils/pricing";
+import { celebrate, originOf } from "@/utils/halo";
 import { formatBs } from "@/utils/format";
 
 export default function CartPage() {
@@ -38,6 +41,7 @@ export default function CartPage() {
 
 function Cart({ items, changes }) {
   const store = useStoreInfo();
+  const paymentsPaused = usePaymentsPaused();
   const { setQty, remove, deliveryMethod, setDeliveryMethod, coupon, setCoupon } = useCartStore();
   const openBranchPicker = useUiStore((s) => s.openBranchPicker);
   const toggleFavorite = useFavoritesStore((s) => s.toggle);
@@ -71,6 +75,7 @@ function Cart({ items, changes }) {
 
       <SplitLayout>
         <div>
+          {paymentsPaused && <PaymentsPausedNotice />}
           {notes.length > 0 && (
             <Notice icon={RefreshCw} role="status">
               <strong>Actualizamos tu carrito desde tu última visita:</strong>
@@ -144,7 +149,7 @@ function Cart({ items, changes }) {
           <Coupon coupon={coupon} onApply={setCoupon} subtotal={totals.subtotal} />
           <Fine>Precios con factura incluida</Fine>
 
-          <Button to={ROUTES.checkoutDelivery} size="xl" block disabled={!payable.length}>Continuar con la compra</Button>
+          <Button to={ROUTES.checkout} size="xl" block disabled={!payable.length}>Continuar con la compra</Button>
           <Hints>
             <li><QrCode size={18} aria-hidden="true" />Pagas con QR en el siguiente paso.</li>
             <li><FileText size={18} aria-hidden="true" />Ahí también pones tu NIT o CI para la factura.</li>
@@ -161,6 +166,7 @@ function Coupon({ coupon, onApply, subtotal }) {
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const theme = useTheme();
   // Cupón ganado en el raspa y gana: se ofrece aplicarlo con un toque
   const won = useScratchStore((s) => (s.status === "revealed" ? s.coupon : null));
 
@@ -168,11 +174,13 @@ function Coupon({ coupon, onApply, subtotal }) {
     e?.preventDefault();
     const value = (override ?? code).trim();
     if (!value) return;
+    const origin = originOf(e?.currentTarget); // la onda sale del cupón
     setLoading(true);
     setError("");
     try {
       onApply(await validateCoupon(value, subtotal));
       setCode("");
+      celebrate({ origin, theme, size: "small" });
     } catch (err) {
       setError(err.message);
     } finally {
@@ -193,7 +201,7 @@ function Coupon({ coupon, onApply, subtotal }) {
     {won && (
       <WonCoupon>
         <span>Ganaste el cupón <b>{won.code}</b> · {won.label}</span>
-        <LinkButton onClick={() => apply(null, won.code)}>Aplicar</LinkButton>
+        <LinkButton onClick={(e) => apply(e, won.code)}>Aplicar</LinkButton>
       </WonCoupon>
     )}
     <CouponForm onSubmit={apply}>

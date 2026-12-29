@@ -1,20 +1,30 @@
 import styled from "styled-components";
+import { typeTitle } from "@/components/ui/Typography";
 import { Main, SplitLayout } from "@/components/ui/Layout";
 import { OrderSummary } from "@/components/order/OrderSummary";
 import { ORDER_STATUS } from "@/constants/orders";
 import { orderTotals } from "@/utils/orders";
 import { slotLabel } from "@/utils/slots";
 import { useStoreInfo } from "@/hooks/useStoreInfo";
+import { SuccessHero } from "@/components/ui/SuccessHero";
 
-/** Cabecera (ícono + título + "Pedido SS-x · estado") y resumen del pedido al lado. */
-export function PaymentShell({ order, icon: Icon, tone = "info", title, statusLabel, children }) {
+/**
+ * Cabecera (ícono + título + "Pedido SS-x · estado") y resumen del pedido al lado.
+ * tone="success": check animado con halo (badgeRef para que la celebración salga de ahí).
+ */
+export function PaymentShell({ order, icon: Icon, tone = "info", title, statusLabel, badgeRef, children }) {
+  const line = <>Pedido {order.code} · <b>{statusLabel ?? ORDER_STATUS[order.status]?.label}</b></>;
   return (
     <Main>
-      <Head>
-        <IconCircle $tone={tone}><Icon size={30} aria-hidden="true" /></IconCircle>
-        <h1>{title}</h1>
-        <p>Pedido {order.code} · <b>{statusLabel ?? ORDER_STATUS[order.status]?.label}</b></p>
-      </Head>
+      {tone === "success" ? (
+        <SuccessTop><SuccessHero badgeRef={badgeRef} title={title} subtitle={line} /></SuccessTop>
+      ) : (
+        <Head>
+          <IconCircle $tone={tone}><Icon size={30} aria-hidden="true" /></IconCircle>
+          <h1>{title}</h1>
+          <p>{line}</p>
+        </Head>
+      )}
       <SplitLayout>
         <Body>{children}</Body>
         <OrderSummary items={order.items} totals={orderTotals(order)} footer={<DeliveryLine order={order} />} />
@@ -59,19 +69,22 @@ export const Steps = styled.ol`
     font-size: 0.8125rem; font-weight: 700; color: ${({ theme }) => theme.colors.primary};
   }
 `;
-export const Ctas = styled.div`display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem;`;
+export const Ctas = styled.div`
+  display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem;
+  ${({ theme }) => theme.media.mobile} { > * { flex: 1 1 100%; } }
+`;
 
 const Head = styled.div`
   text-align: center; max-width: 45rem; margin: 1rem auto 2.5rem;
-  h1 { margin-top: 1.25rem; font-size: 2.75rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1.08; }
+  h1 { margin-top: 1.25rem; ${typeTitle} }
   p { margin-top: 0.625rem; font-size: 1rem; color: ${({ theme }) => theme.colors.textSecondary}; b { color: ${({ theme }) => theme.colors.ink}; font-weight: 600; } }
-  ${({ theme }) => theme.media.mobile} { h1 { font-size: 2rem; } }
 `;
+const SuccessTop = styled.div`max-width: 45rem; margin: 0 auto 2.5rem;`;
 const IconCircle = styled.div`
   width: 4.5rem; height: 4.5rem; margin: 0 auto;
   display: grid; place-items: center; border-radius: 50%;
-  background: ${({ theme, $tone }) => ($tone === "success" ? theme.colors.primary : $tone === "danger" ? theme.colors.dangerBg : theme.colors.surface)};
-  color: ${({ theme, $tone }) => ($tone === "success" ? theme.colors.white : $tone === "danger" ? theme.colors.danger : theme.colors.primary)};
+  background: ${({ theme, $tone }) => ($tone === "success" ? theme.colors.primaryBg : $tone === "danger" ? theme.colors.dangerBg : theme.colors.surface)};
+  color: ${({ theme, $tone }) => ($tone === "success" ? theme.colors.onPrimary : $tone === "danger" ? theme.colors.danger : theme.colors.primary)};
 `;
 const Body = styled.div`display: flex; flex-direction: column; gap: 1.25rem; min-width: 0;`;
 const Delivery = styled.div`

@@ -3,11 +3,36 @@ import { createGlobalStyle } from "styled-components";
 export const GlobalStyle = createGlobalStyle`
   *, *::before, *::after { box-sizing: border-box; }
 
-  html { -webkit-text-size-adjust: 100%; }
+  html {
+    -webkit-text-size-adjust: 100%;
+    color-scheme: ${({ theme }) => theme.mode};
+    background: ${({ theme }) => theme.colors.bg};
+  }
+
+  /* Cambio de modo con halo (View Transitions): el modo nuevo entra recortado
+     por la ola; sin el fundido por defecto del navegador */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(root) { z-index: 1; }
+  ::view-transition-new(root) { z-index: 2; }
+  ::view-transition-group(theme-halo) { z-index: 3; animation: none; }
+  ::view-transition-old(theme-halo),
+  ::view-transition-new(theme-halo) { animation: none; }
+
+  /* Sin View Transitions o con "reducir movimiento": cambio suave de colores */
+  html.theme-transition,
+  html.theme-transition *,
+  html.theme-transition *::before,
+  html.theme-transition *::after {
+    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, fill 0.25s ease !important;
+  }
 
   body {
     margin: 0;
-    background: ${({ theme }) => theme.colors.white};
+    background: ${({ theme }) => theme.colors.bg};
     color: ${({ theme }) => theme.colors.ink};
     font-family: ${({ theme }) => theme.font.family};
     -webkit-font-smoothing: antialiased;

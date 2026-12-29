@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/Button";
 import { LegalPage } from "@/components/info/LegalPage";
 import { Highlights, NumberedSteps } from "@/components/info/InfoBits";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { useLegalContent } from "@/hooks/useLegalContent";
+import { PageLoader } from "@/components/ui/Feedback";
 import { RETURNS } from "@/content/returns";
 import { ROUTES } from "@/constants/routes";
 import { useStoreInfo } from "@/hooks/useStoreInfo";
@@ -11,10 +13,12 @@ import { useStoreInfo } from "@/hooks/useStoreInfo";
 export default function ReturnsPage() {
   const store = useStoreInfo();
   useDocumentTitle("Devoluciones y garantías");
+  const { content, loading } = useLegalContent("returns", RETURNS);
+  if (loading) return <PageLoader />;
   return (
     <LegalPage
       title="Devoluciones y garantías."
-      content={RETURNS}
+      content={content}
       before={
         <>
           <Highlights

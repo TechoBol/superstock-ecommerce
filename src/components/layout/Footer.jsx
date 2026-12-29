@@ -29,6 +29,11 @@ export function Footer() {
   return (
     <Foot>
       <Container>
+        {/* Nota al pie, como en las tiendas de vitrina: aclara precios y stock */}
+        <Note>
+          Precios en bolivianos (Bs) con factura incluida. El precio y el stock que ves corresponden a la sucursal
+          elegida{store.branchName ? ` (${store.branchName})` : ""}; puedes cambiarla arriba en cualquier momento.
+        </Note>
         <Grid>
           <div>
             <Brand>Super<span>Stock</span></Brand>
@@ -66,36 +71,51 @@ export function Footer() {
   );
 }
 
+/* Pie sobrio: fondo gris muy suave, letra chica y una línea fina arriba.
+   En el inicio se pega a la última franja (sin el espacio blanco de 7rem). */
 const Foot = styled.footer`
   margin-top: 7rem;
-  padding: 3.5rem 0 2rem;
-  background: ${({ theme }) => theme.colors.surface};
+  padding: 1.75rem 0 1.75rem;
+  background: ${({ theme }) => theme.colors.surfaceAlt};
+  border-top: 1px solid ${({ theme }) => theme.colors.borderSoft};
   ${({ theme }) => theme.media.mobile} { margin-top: 4.5rem; }
+  #contenido:has(> main > [data-band]:last-child) + & { margin-top: 0; }
+`;
+const Note = styled.p`
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid ${({ theme }) => theme.colors.borderSoft};
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: ${({ theme }) => theme.colors.textSecondary};
 `;
 const Grid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
+  grid-template-columns: 1.4fr repeat(3, 1fr);
   gap: 2rem;
+  margin-top: 1.75rem;
+  ${({ theme }) => theme.media.tablet} { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  ${({ theme }) => theme.media.mobile} { gap: 1.75rem 1.25rem; }
 `;
 const Brand = styled.div`
-  font-size: 1.375rem;
+  font-size: 1.125rem;
   font-weight: 700;
   letter-spacing: -0.04em;
   span { font-weight: 500; color: ${({ theme }) => theme.colors.primary}; }
 `;
 const Tagline = styled.p`
-  margin-top: 0.75rem;
-  font-size: 0.875rem;
+  margin-top: 0.5rem;
+  max-width: 16rem;
+  font-size: 0.75rem;
   line-height: 1.55;
   color: ${({ theme }) => theme.colors.textSecondary};
 `;
-const ColTitle = styled.div`font-size: 0.8125rem; font-weight: 600;`;
+const ColTitle = styled.div`font-size: 0.75rem; font-weight: 600; color: ${({ theme }) => theme.colors.ink};`;
 const Links = styled.nav`
   display: flex;
   flex-direction: column;
-  gap: 0.625rem;
-  margin-top: 0.875rem;
-  font-size: 0.875rem;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  font-size: 0.75rem;
   color: ${({ theme }) => theme.colors.textSecondary};
   a { color: ${({ theme }) => theme.colors.textSecondary}; }
   a:hover { color: ${({ theme }) => theme.colors.ink}; }
@@ -108,10 +128,10 @@ const Bottom = styled.div`
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-top: 3rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid ${({ theme }) => theme.colors.sage};
-  font-size: 0.8125rem;
+  margin-top: 2.25rem;
+  padding-top: 1.125rem;
+  border-top: 1px solid ${({ theme }) => theme.colors.borderSoft};
+  font-size: 0.75rem;
   color: ${({ theme }) => theme.colors.textSecondary};
 `;
 const BottomLinks = styled.span`
@@ -119,6 +139,7 @@ const BottomLinks = styled.span`
   flex-wrap: wrap;
   gap: 0.375rem 1.125rem;
   a { color: ${({ theme }) => theme.colors.textSecondary}; }
+  a:hover { color: ${({ theme }) => theme.colors.ink}; }
 `;
 
 /** Pie corto (login, checkout y pago). */

@@ -17,7 +17,7 @@ export function ShareButton({ product, price }) {
   const box = useRef(null);
 
   const url = `${window.location.origin}${ROUTES.product(product.slug)}`;
-  const text = `${product.name} — ${formatBs(price ?? product.price)} en ${storeName || "SuperStock"}`;
+  const text = `${product.name} — ${formatBs(price ?? product.price)} en ${storeName || "Rhinocons"}`;
 
   // Cerrar el menú al hacer clic afuera o con Escape
   useEffect(() => {
@@ -93,7 +93,7 @@ const Bordered = styled.button`
   place-items: center;
   border: 1px solid ${({ theme }) => theme.colors.sage};
   border-radius: 50%;
-  background: ${({ theme }) => theme.colors.white};
+  background: ${({ theme }) => theme.colors.bg};
   color: ${({ theme }) => theme.colors.ink};
   cursor: pointer;
   &:hover, &[aria-expanded="true"] { border-color: ${({ theme }) => theme.colors.primary}; }
@@ -107,7 +107,7 @@ const Menu = styled.div`
   min-width: 12rem;
   padding: 0.375rem;
   border-radius: ${({ theme }) => theme.radii.lg};
-  background: ${({ theme }) => theme.colors.white};
+  background: ${({ theme }) => theme.colors.bg};
   box-shadow: ${({ theme }) => theme.shadows.popover};
   a, button {
     display: flex;

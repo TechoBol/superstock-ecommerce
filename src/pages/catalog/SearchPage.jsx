@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { SearchX } from "lucide-react";
 import { Main } from "@/components/ui/Layout";
 import { Breadcrumbs, Segmented } from "@/components/ui/Navigation";
-import { PageTitle, SectionTitle } from "@/components/ui/Typography";
+import { PageTitle, SectionTitle, typeTitle } from "@/components/ui/Typography";
 import { PillSelect } from "@/components/ui/Form";
 import { Button } from "@/components/ui/Button";
 import { CatalogResults } from "@/components/catalog/CatalogResults";
@@ -163,8 +163,7 @@ const EmptyIcon = styled.div`
 `;
 const EmptyTitle = styled.h1`
   margin-top: 1.5rem;
-  font-size: 2.75rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1.1;
-  ${({ theme }) => theme.media.mobile} { font-size: 1.875rem; }
+  ${typeTitle}
 `;
 const Tips = styled.div`
   display: grid; grid-template-columns: repeat(auto-fit, minmax(17.5rem, 1fr)); gap: 1.25rem;

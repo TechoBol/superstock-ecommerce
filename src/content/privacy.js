@@ -14,7 +14,7 @@ export const PRIVACY = {
       "title": "Quién cuida tus datos",
       "blocks": [
         {
-          "p": "El responsable de tus datos es SuperStock. Tratamos tu información con reserva, de acuerdo con la Constitución Política del Estado, que reconoce tu derecho a la privacidad y a conocer, corregir y eliminar tus datos personales."
+          "p": "El responsable de tus datos es Rhinocons. Tratamos tu información con reserva, de acuerdo con la Constitución Política del Estado, que reconoce tu derecho a la privacidad y a conocer, corregir y eliminar tus datos personales."
         }
       ]
     },

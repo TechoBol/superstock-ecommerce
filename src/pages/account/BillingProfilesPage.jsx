@@ -87,11 +87,11 @@ export default function BillingProfilesPage() {
               <tbody>
                 {invoices.map((o) => (
                   <tr key={o.code}>
-                    <td>{new Date(o.createdAt).toLocaleDateString("es-BO", { day: "numeric", month: "short", year: "numeric" })}</td>
-                    <td><Link to={ROUTES.order(o.code)}>{o.code}</Link></td>
-                    <td>{o.billing.name}<small>{docLabel(o.billing)}</small></td>
-                    <td>{formatBs(orderTotal(o))}</td>
-                    <td>
+                    <td data-label="Fecha">{new Date(o.createdAt).toLocaleDateString("es-BO", { day: "numeric", month: "short", year: "numeric" })}</td>
+                    <td data-label="Pedido"><Link to={ROUTES.order(o.code)}>{o.code}</Link></td>
+                    <td data-label="Facturado a"><span>{o.billing.name}<small>{docLabel(o.billing)}</small></span></td>
+                    <td data-label="Monto">{formatBs(orderTotal(o))}</td>
+                    <td data-label="Factura">
                       {o.invoiceUrl ? (
                         <a href={o.invoiceUrl} target="_blank" rel="noreferrer" aria-label={`Factura PDF del pedido ${o.code}`}><FileDown size={16} aria-hidden="true" />PDF</a>
                       ) : (
@@ -166,5 +166,18 @@ const TableWrap = styled.div`
   td { padding: 0.875rem 0.75rem; border-bottom: 1px solid ${({ theme }) => theme.colors.borderSoft}; vertical-align: top; }
   td small { display: block; font-size: 0.8125rem; color: ${({ theme }) => theme.colors.textSecondary}; }
   td a { display: inline-flex; align-items: center; gap: 0.375rem; font-weight: 600; }
+
+  /* Celular: una tarjeta por factura (sin deslizar de costado) */
+  ${({ theme }) => theme.media.mobile} {
+    overflow: visible;
+    table { min-width: 0; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    tbody { display: flex; flex-direction: column; gap: 0.625rem; }
+    tr { display: block; padding: 0.375rem 1rem; border-radius: ${({ theme }) => theme.radii.lg}; background: ${({ theme }) => theme.colors.surfaceAlt}; }
+    td { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.5rem 0; text-align: right; }
+    td:last-child { border-bottom: 0; }
+    td::before { content: attr(data-label); flex-shrink: 0; text-align: left; font-size: 0.8125rem; font-weight: 600; color: ${({ theme }) => theme.colors.textMuted}; }
+    td > span { min-width: 0; overflow-wrap: anywhere; }
+  }
 `;
 const Muted = styled.span`font-size: 0.8125rem; color: ${({ theme }) => theme.colors.textMuted};`;

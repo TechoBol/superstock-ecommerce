@@ -1,5 +1,5 @@
-import { useState } from "react";
-import styled from "styled-components";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import styled, { useTheme } from "styled-components";
 import { useParams } from "react-router-dom";
 import { MessageCircle, Truck, FileDown } from "lucide-react";
 import { Main, SplitLayout } from "@/components/ui/Layout";
@@ -14,8 +14,11 @@ import { TotalsTable } from "@/components/order/OrderSummary";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useOrder } from "@/hooks/useOrder";
 import { useReorder } from "@/hooks/useReorder";
-import { cancelOrder } from "@/services/orderService";
+import { cancelOrder, getOrder } from "@/services/orderService";
+import { SuccessHero } from "@/components/ui/SuccessHero";
+import { AFTER_REVEAL_MS, celebrate, haloReveal, hasCelebrated, markCelebrated, originOf } from "@/utils/halo";
 import { useIsLoggedIn } from "@/stores/authStore";
+import { watchOrder } from "@/services/orderLive";
 import { notify } from "@/stores/uiStore";
 import { docLabel } from "@/constants/billing";
 import { ORDER_STATUS } from "@/constants/orders";
@@ -29,12 +32,117 @@ export default function OrderPage() {
   const { code } = useParams();
   useDocumentTitle(`Pedido ${code}`);
   const { data: order, loading, error, setData } = useOrder(code);
+  const [arrived, setArrived] = useState(false); // se entregó mientras miraba la página
+  useLiveDelivery(order, setData, setArrived);
   if (loading && !order) return <PageLoader />;
   if (error) throw error;
-  return <OrderDetail order={order} onChange={setData} />;
+  return <OrderDetail order={order} onChange={setData} arrived={arrived} />;
 }
 
-function OrderDetail({ order, onChange }) {
+const LIVE = ["pending_payment", "payment_review", "paid", "preparing", "ready", "shipping"];
+const DONE = ["delivered", "picked_up"];
+/** Respaldo por si el canal en vivo no conecta (red que bloquea websockets) */
+const FALLBACK_POLL_MS = 30_000;
+
+/**
+ * Mientras el pedido está en curso, la página se actualiza sola:
+ *  - en vivo: el backend avisa por socket apenas cambia (watchOrder),
+ *  - al volver a la pestaña o desbloquear el celular,
+ *  - y cada 30 s como respaldo.
+ * Si se entrega (el repartidor escribió el PIN), la pantalla cambia con la ola
+ * de halo saliendo del PIN. Si en ese momento la pestaña no estaba a la vista,
+ * la ola espera a que vuelvas para que la veas.
+ */
+function useLiveDelivery(order, setData, setArrived) {
+  const theme = useTheme();
+  const status = order?.status;
+  const code = order?.code;
+  useEffect(() => {
+    if (!code || !LIVE.includes(status)) return undefined;
+    let alive = true;
+    let busy = false;
+    let pending = null; // entregado con la pestaña oculta: se muestra al volver
+
+    const reveal = (fresh) => {
+      const origin = originOf(document.querySelector("[data-halo-origin]"));
+      haloReveal(() => {
+        setData(fresh);
+        setArrived(true);
+      }, { origin, colors: theme.halo, slow: true });
+    };
+
+    const refresh = async () => {
+      if (busy) return;
+      busy = true;
+      try {
+        const fresh = await getOrder(code);
+        if (!alive) return;
+        if (DONE.includes(fresh.status)) {
+          if (document.hidden) pending = fresh;
+          else reveal(fresh);
+        } else if (fresh.status !== status) setData(fresh);
+      } catch {
+        /* sin red: se intenta en el próximo aviso */
+      } finally {
+        busy = false;
+      }
+    };
+
+    const onVisible = () => {
+      if (document.hidden) return;
+      if (pending) {
+        const fresh = pending;
+        pending = null;
+        reveal(fresh);
+      } else refresh();
+    };
+
+    const stopWatching = watchOrder(code, refresh);
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
+    const id = window.setInterval(() => !document.hidden && refresh(), FALLBACK_POLL_MS);
+    return () => {
+      alive = false;
+      stopWatching();
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
+      window.clearInterval(id);
+    };
+  }, [code, status, setData, setArrived, theme]);
+}
+
+/** "¡Tu pedido llegó!": check animado y, la primera vez que lo ve, halo + confeti. */
+function Arrived({ order, arrived }) {
+  const theme = useTheme();
+  const badge = useRef(null);
+  const pickup = order.status === "picked_up";
+  // Llegó mientras miraba: subir hasta el mensaje antes de que entre la ola
+  useLayoutEffect(() => {
+    if (arrived) badge.current?.scrollIntoView({ block: "center" });
+  }, [arrived]);
+  useEffect(() => {
+    const key = `done:${order.code}`;
+    if (!arrived && hasCelebrated(key)) return undefined;
+    const id = window.setTimeout(() => {
+      markCelebrated(key);
+      celebrate({ origin: originOf(badge.current), theme });
+    }, arrived ? AFTER_REVEAL_MS : 650); // si entró con la ola, esperar a que pase
+    return () => window.clearTimeout(id);
+  }, [arrived, order.code, theme]);
+  return (
+    <ArrivedCard>
+      <SuccessHero
+        size="md"
+        as="div"
+        badgeRef={badge}
+        title={pickup ? "¡Ya lo tienes!" : "¡Tu pedido llegó!"}
+        subtitle={<>Gracias por comprar en Rhinocons. Que lo disfrutes.{order.invoiceUrl ? " Tu factura está abajo, cuando la necesites." : ""}</>}
+      />
+    </ArrivedCard>
+  );
+}
+
+function OrderDetail({ order, onChange, arrived }) {
   const store = useStoreInfo();
   const loggedIn = useIsLoggedIn();
   const { reorder, loading: reordering } = useReorder();
@@ -82,6 +190,7 @@ function OrderDetail({ order, onChange }) {
 
       <SplitLayout>
         <Body>
+          {DONE.includes(order.status) && <Arrived order={order} arrived={arrived} />}
           <Card>
             {order.status === "cancelled" ? (
               <Estimate><span>Pedido cancelado</span><b>{order.note ?? "No se te cobró nada."}</b></Estimate>
@@ -90,7 +199,7 @@ function OrderDetail({ order, onChange }) {
                 <Estimate>
                   <span>{pickup ? "Retiro" : "Entrega estimada"}</span>
                   <b>
-                    {order.status === "pending_payment"
+                    {order.status === "pending_payment" || order.status === "payment_review"
                       ? order.note ?? "Cuando confirmemos tu pago"
                       : pickup
                         ? `En la tienda${store.hours ? `, ${store.hours.toLowerCase()}` : ""}`
@@ -103,8 +212,22 @@ function OrderDetail({ order, onChange }) {
                 {d.driver && order.status === "shipping" && (
                   <Driver>
                     <Truck size={22} aria-hidden="true" />
-                    <span>Te lo lleva <b>{d.driver}</b></span>
-                    <Button size="sm" variant="outline" href={wa(`Hola, soy cliente del pedido ${order.code}.`)}>Escribir al repartidor</Button>
+                    <span>
+                      Te lo lleva <b>{d.courier?.name ?? d.driver}</b>
+                      {d.courier && <small>{[d.courier.vehicle, d.courier.plate && `placa ${d.courier.plate}`].filter(Boolean).join(" · ")}</small>}
+                    </span>
+                    {d.courier?.phone ? (
+                      <Button size="sm" variant="outline" href={`https://wa.me/591${d.courier.phone}?text=${encodeURIComponent(`Hola, soy el cliente del pedido ${order.code}.`)}`}>Escribir al repartidor</Button>
+                    ) : (
+                      <Button size="sm" variant="outline" href={wa(`Hola, soy cliente del pedido ${order.code}.`)}>Escribir a la tienda</Button>
+                    )}
+                    {d.pin && (
+                      <Pin data-halo-origin>
+                        <small>Tu PIN de entrega</small>
+                        <strong aria-label={`PIN ${d.pin.split("").join(" ")}`}>{d.pin}</strong>
+                        <small>Dáselo al repartidor solo cuando tengas el pedido en tus manos. Si sus datos no coinciden, no lo recibas y escríbenos.</small>
+                      </Pin>
+                    )}
                   </Driver>
                 )}
               </>
@@ -171,7 +294,10 @@ const Head = styled.div`
   margin-top: 1.25rem;
 `;
 const Title = styled(PageTitle)``;
-const Actions = styled.div`display: flex; flex-wrap: wrap; gap: 0.75rem;`;
+const Actions = styled.div`
+  display: flex; flex-wrap: wrap; gap: 0.75rem;
+  ${({ theme }) => theme.media.mobile} { width: 100%; > * { flex: 1 1 100%; } }
+`;
 const Body = styled.div`display: flex; flex-direction: column; gap: 1.25rem; min-width: 0;`;
 const Card = styled.section`
   padding: 1.75rem;
@@ -192,7 +318,22 @@ const Driver = styled.div`
   font-size: 0.9375rem;
   svg { color: ${({ theme }) => theme.colors.primary}; }
   span { flex: 1 1 12rem; }
+  span small { display: block; margin-top: 0.125rem; color: ${({ theme }) => theme.colors.textSecondary}; font-size: 0.8125rem; }
   b { font-weight: 600; }
+`;
+const ArrivedCard = styled.section`
+  padding: 0.5rem 1.5rem 1.75rem;
+  border-radius: ${({ theme }) => theme.radii["2xl"]};
+  background: ${({ theme }) => theme.colors.surfaceAlt};
+  overflow: hidden;
+`;
+const Pin = styled.div`
+  flex: 1 1 100%;
+  display: flex; flex-direction: column; align-items: center; gap: 0.25rem;
+  padding: 0.875rem 1rem; border-radius: 0.75rem; text-align: center;
+  background: ${({ theme }) => theme.colors.bg};
+  strong { font-size: 2rem; font-weight: 700; letter-spacing: 0.5em; margin-right: -0.5em; color: ${({ theme }) => theme.colors.ink}; font-variant-numeric: tabular-nums; }
+  small { font-size: 0.8125rem; color: ${({ theme }) => theme.colors.textSecondary}; max-width: 30rem; }
 `;
 const Aside = styled.aside`
   display: flex; flex-direction: column; gap: 1rem;

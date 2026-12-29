@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { typeDisplay } from "@/components/ui/Typography";
 import { ServerCrash, RotateCw, ShoppingBag, ShieldCheck, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ROUTES } from "@/constants/routes";
@@ -28,9 +29,8 @@ export function ServerErrorContent({ code = 500, reference }) {
 
 const Box = styled.section`
   max-width: 50rem; margin: 4rem auto 0; padding: 0 1.5rem; text-align: center;
-  h1 { margin-top: 1.5rem; font-size: 3rem; font-weight: 700; letter-spacing: -0.045em; line-height: 1.06; }
+  h1 { margin-top: 1.5rem; ${typeDisplay} }
   > p { margin-top: 1rem; font-size: 1.125rem; line-height: 1.55; color: ${({ theme }) => theme.colors.textSecondary}; }
-  ${({ theme }) => theme.media.mobile} { h1 { font-size: 2.125rem; } }
 `;
 const Icon = styled.div`
   width: 5.5rem; height: 5.5rem; margin: 0 auto;

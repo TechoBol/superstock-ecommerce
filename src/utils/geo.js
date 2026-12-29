@@ -18,3 +18,9 @@ export const getPosition = (timeout = 8000) =>
       { timeout, maximumAge: 10 * 60_000 },
     );
   });
+
+/**
+ * ¿Se puede pedir la ubicación al navegador? Solo en páginas seguras (https o
+ * localhost): en http://192.168… el navegador la bloquea sin preguntar.
+ */
+export const canUseGps = () => typeof window !== "undefined" && window.isSecureContext && "geolocation" in navigator;

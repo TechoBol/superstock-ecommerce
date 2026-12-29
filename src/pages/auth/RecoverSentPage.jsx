@@ -39,7 +39,7 @@ export default function RecoverSentPage() {
     <AuthShell
       icon={MailCheck}
       title="Revisa tu correo."
-      subtitle={<>Si existe una cuenta con <b>{email}</b>, te enviamos un enlace para crear una nueva contraseña. El enlace vence en 30 minutos.</>}
+      subtitle={<>Si existe una cuenta con <b>{email}</b>, te enviamos un enlace para crear una nueva contraseña. El enlace vence en 1 hora.</>}
     >
       <Box>
         <Notice title="¿No te llegó?">Revisa tu carpeta de spam o correo no deseado, o espera un minuto y vuelve a intentarlo.</Notice>

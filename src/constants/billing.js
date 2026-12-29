@@ -6,12 +6,15 @@ export const DOC_TYPES = [
   { value: "PAS", label: "Pasaporte", sin: 3 },
 ];
 
-/** Factura sin nombre: el SIN usa el código 99002 / "S/N". */
-export const NO_NAME_BILLING = { docType: "CI", number: "99002", complement: "", name: "S/N", email: "" };
+/**
+ * La tienda siempre factura con NIT o CI (el pedido se factura sí o sí).
+ * 99002 / "S/N" es el código del SIN para "sin nombre": ya no se acepta.
+ */
+export const isNoName = (b) => String(b?.number ?? "").trim() === "99002" || String(b?.name ?? "").trim().toUpperCase() === "S/N";
 
 export const docLabel = (b) => {
   if (!b) return "";
-  if (b.number === NO_NAME_BILLING.number) return "Sin nombre (S/N)";
+  if (isNoName(b)) return "Sin nombre (S/N)";
   const type = DOC_TYPES.find((d) => d.value === b.docType)?.value ?? b.docType;
   return `${type} ${b.number}${b.complement ? `-${b.complement}` : ""}`;
 };

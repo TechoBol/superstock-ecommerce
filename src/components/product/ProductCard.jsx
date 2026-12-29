@@ -1,4 +1,4 @@
-import styled from "styled-components";
+import styled, { css } from "styled-components";
 import { Link } from "react-router-dom";
 import { Picture } from "@/components/ui/Picture";
 import { Badge } from "@/components/ui/Feedback";
@@ -29,12 +29,14 @@ export function ProductCard({ product, layout = "inline", eyebrow, footer, showD
     <Card>
       <Media>
         <Link to={href} tabIndex={-1} aria-hidden="true">
-          <Picture src={product.image} label={product.imageLabel} />
+          <Picture src={product.image} label={product.imageLabel} fit="contain">
+            {product.image && product.hoverImage && <HoverPhoto src={product.hoverImage} alt="" loading="lazy" />}
+          </Picture>
         </Link>
         {soldOut ? (
           <TopBadge $tone="muted">Agotado</TopBadge>
         ) : (
-          badge && <TopBadge $tone={badge.startsWith("-") ? "dark" : "light"}>{badge}</TopBadge>
+          badge && <TopBadge $tone={badge.startsWith("-") ? "success" : "light"}>{badge}</TopBadge>
         )}
         <FavoriteButton product={product} />
       </Media>
@@ -46,9 +48,9 @@ export function ProductCard({ product, layout = "inline", eyebrow, footer, showD
       {layout === "inline" ? (
         <InlineRow>
           <Price price={product.price} oldPrice={product.oldPrice} />
-          <Button size="sm" onClick={onAdd} disabled={soldOut} aria-label={`Agregar ${product.name} al carrito`}>
+          <AddButton size="sm" onClick={onAdd} disabled={soldOut} aria-label={`Agregar ${product.name} al carrito`}>
             {soldOut ? "Agotado" : "Agregar"}
-          </Button>
+          </AddButton>
         </InlineRow>
       ) : (
         <>
@@ -68,16 +70,40 @@ export function ProductCard({ product, layout = "inline", eyebrow, footer, showD
   );
 }
 
+/* Tarjeta sin caja: foto entera sobre fondo suave, marca, nombre y precio.
+   Con mouse, "Agregar" aparece al pasar por la tarjeta (o al llegar con Tab);
+   en pantallas táctiles se ve siempre. */
+const hoverOnly = "@media (hover: hover) and (pointer: fine)";
+const AddButton = styled(Button)``;
 const Card = styled.article`
   display: flex;
   flex-direction: column;
   min-width: 0;
+  ${hoverOnly} {
+    ${AddButton} {
+      opacity: 0;
+      transform: translateY(0.25rem);
+      transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.15s ease;
+    }
+    &:hover ${AddButton}, &:focus-within ${AddButton} { opacity: 1; transform: none; }
+  }
 `;
 const Media = styled.div`
   position: relative;
   a { display: block; }
-  img { transition: transform 0.25s ease; }
-  &:hover img { transform: scale(1.03); }
+  img { transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  &:hover img { transform: scale(1.04); }
+  @media (prefers-reduced-motion: reduce) { &:hover img { transform: none; } }
+`;
+/* Segunda foto del producto: aparece al pasar el mouse (solo con mouse) */
+const HoverPhoto = styled.img`
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+  ${hoverOnly} {
+    ${Media}:hover & { opacity: 1; }
+  }
 `;
 const TopBadge = styled(Badge)`
   position: absolute;
@@ -85,16 +111,26 @@ const TopBadge = styled(Badge)`
   left: 0.875rem;
 `;
 const Eyebrow = styled.p`
-  margin-top: 1rem;
-  font-size: 0.8125rem;
+  margin-top: 1.125rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: ${({ theme }) => theme.colors.textSecondary};
+  &:empty { display: none; }
 `;
 const Name = styled.h3`
-  margin-top: 0.25rem;
-  font-size: 1.0625rem;
+  margin-top: 0.375rem;
+  font-size: 1rem;
   font-weight: 600;
-  line-height: 1.3;
-  min-height: ${({ $stacked }) => ($stacked ? "2.75rem" : "auto")};
+  line-height: 1.35;
+  overflow-wrap: anywhere; /* "(FLEXÓMETRO)5MX19MM" no rompe la grilla */
+  /* Siempre dos líneas como máximo: las tarjetas quedan parejas */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  ${({ $stacked }) => $stacked && css`min-height: 2.7em;`}
   a { color: ${({ theme }) => theme.colors.ink}; }
   a:hover { color: ${({ theme }) => theme.colors.primary}; }
 `;
@@ -105,6 +141,13 @@ const InlineRow = styled.div`
   gap: 0.5rem;
   margin-top: auto;
   padding-top: 0.875rem;
+  /* En el celular la tarjeta es angosta: precio arriba y "Agregar" a todo el ancho */
+  ${({ theme }) => theme.media.mobile} {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.625rem;
+    > button { width: 100%; }
+  }
 `;
 const PriceRow = styled.div`margin-top: 0.625rem;`;
 const StackedAction = styled.div`margin-top: auto; padding-top: 0.875rem;`;
@@ -130,7 +173,7 @@ const Track = styled.div`
 const Fill = styled.div`
   height: 100%;
   border-radius: ${({ theme }) => theme.radii.pill};
-  background: ${({ theme }) => theme.colors.primary};
+  background: ${({ theme }) => theme.colors.primaryBg};
 `;
 const MeterText = styled.p`
   margin-top: 0.375rem;

@@ -194,10 +194,10 @@ const Wrap = styled.form`
   gap: 0.5rem;
   height: 2.5rem;
   padding: 0 0.875rem;
-  flex: 0 1 17rem;
+  flex: 0 1 15rem;
   min-width: 7.5rem;
   border-radius: ${({ theme }) => theme.radii.pill};
-  background: ${({ theme, $open }) => ($open ? theme.colors.white : theme.colors.surface)};
+  background: ${({ theme, $open }) => ($open ? theme.colors.bg : theme.colors.surface)};
   outline: ${({ theme, $open }) => ($open ? `2px solid ${theme.colors.primary}` : "none")};
   > svg { flex-shrink: 0; color: ${({ theme }) => theme.colors.primary}; }
   input {
@@ -221,7 +221,7 @@ const Panel = styled.div`
   /* Nunca más alto que la pantalla: el contenido hace scroll por dentro */
   max-height: min(34rem, calc(100vh - 7rem));
   border-radius: 1.25rem;
-  background: ${({ theme }) => theme.colors.white};
+  background: ${({ theme }) => theme.colors.bg};
   box-shadow: ${({ theme }) => theme.shadows.popover};
   overflow: hidden;
   ${({ theme }) => theme.media.tablet} { left: 0; right: auto; width: 100%; max-height: calc(100vh - 9rem); }
@@ -281,7 +281,7 @@ const Thumb = styled.span`
   overflow: hidden;
   border-radius: 0.625rem;
   border: 1px solid ${({ theme }) => theme.colors.border};
-  background: ${({ theme }) => theme.colors.white};
+  background: ${({ theme }) => theme.colors.bg};
   color: ${({ theme }) => theme.colors.textSecondary};
   img { width: 100%; height: 100%; object-fit: contain; }
 `;
@@ -329,7 +329,7 @@ const AllResults = styled.button`
   min-height: 2.75rem;
   border: 0;
   border-top: 1px solid ${({ theme }) => theme.colors.border};
-  background: ${({ theme }) => theme.colors.white};
+  background: ${({ theme }) => theme.colors.bg};
   font-size: 0.875rem;
   font-weight: 600;
   color: ${({ theme }) => theme.colors.primary};

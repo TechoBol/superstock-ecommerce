@@ -29,7 +29,8 @@ async function request(method, path, { params, body, signal, token: tokenOverrid
   const { token: storedToken, logout } = useAuthStore.getState();
   const token = tokenOverride ?? storedToken;
   const headers = { Accept: "application/json" };
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const isForm = typeof FormData !== "undefined" && body instanceof FormData; // el navegador pone el Content-Type
+  if (body !== undefined && !isForm) headers["Content-Type"] = "application/json";
   if (token) headers.Authorization = `Bearer ${token}`;
 
   let res;
@@ -37,7 +38,7 @@ async function request(method, path, { params, body, signal, token: tokenOverrid
     res = await fetch(buildUrl(path, params), {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
       signal,
     });
   } catch (err) {

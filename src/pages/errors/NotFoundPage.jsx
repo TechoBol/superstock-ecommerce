@@ -3,7 +3,7 @@ import styled from "styled-components";
 import { Link, useNavigate } from "react-router-dom";
 import { Search } from "lucide-react";
 import { Main } from "@/components/ui/Layout";
-import { SectionTitle } from "@/components/ui/Typography";
+import { SectionTitle, typeDisplay } from "@/components/ui/Typography";
 import { Button, TextLink } from "@/components/ui/Button";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductGrid } from "@/components/product/ProductGrid";
@@ -58,9 +58,8 @@ export default function NotFoundPage() {
 
 const Hero = styled.section`
   max-width: 45rem; margin: 3rem auto 0; text-align: center;
-  h1 { margin-top: 0.75rem; font-size: 3.5rem; font-weight: 700; letter-spacing: -0.045em; line-height: 1.05; }
+  h1 { margin-top: 0.75rem; ${typeDisplay} }
   > p { margin-top: 1rem; font-size: 1.125rem; line-height: 1.55; color: ${({ theme }) => theme.colors.textSecondary}; }
-  ${({ theme }) => theme.media.mobile} { h1 { font-size: 2.25rem; } }
 `;
 const Code = styled.p`
   font-size: 1rem; font-weight: 700; letter-spacing: 0.08em;

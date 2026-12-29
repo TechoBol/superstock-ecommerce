@@ -73,7 +73,7 @@ function FavoritesList({ items, loggedIn }) {
 
   const share = async () => {
     const url = `${window.location.origin}${ROUTES.favorites}`;
-    const text = `Mis favoritos en SuperStock:\n${items.map((p) => `• ${p.name} — ${formatBs(p.price)}`).join("\n")}`;
+    const text = `Mis favoritos en Rhinocons:\n${items.map((p) => `• ${p.name} — ${formatBs(p.price)}`).join("\n")}`;
     if (navigator.share) await navigator.share({ title: "Mis favoritos", text, url }).catch(() => {});
     else {
       await navigator.clipboard.writeText(`${text}\n${url}`);

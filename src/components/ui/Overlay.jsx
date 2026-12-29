@@ -93,7 +93,7 @@ const DrawerPanel = styled.div`
   display: flex;
   flex-direction: column;
   overflow-y: auto;
-  background: ${({ theme }) => theme.colors.white};
+  background: ${({ theme }) => theme.colors.bg};
   box-shadow: ${({ theme }) => theme.shadows.drawer};
   animation: ${({ $side }) => ($side === "left" ? slideLeft : slideRight)} 0.22s ease;
   &:focus { outline: none; }
@@ -109,7 +109,7 @@ const ModalPanel = styled.div`
   max-height: calc(100vh - 2rem);
   overflow-y: auto;
   border-radius: ${({ theme }) => theme.radii["2xl"]};
-  background: ${({ theme }) => theme.colors.white};
+  background: ${({ theme }) => theme.colors.bg};
   box-shadow: ${({ theme }) => theme.shadows.modal};
   animation: ${pop} 0.18s ease;
   &:focus { outline: none; }

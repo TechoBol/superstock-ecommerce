@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { MessageCircle, Phone, Mail, MapPin, Info, CircleCheck } from "lucide-react";
 import { Main } from "@/components/ui/Layout";
 import { Breadcrumbs } from "@/components/ui/Navigation";
-import { PageTitle } from "@/components/ui/Typography";
+import { PageTitle, typeSection } from "@/components/ui/Typography";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea, Field, FormGrid, CheckRow } from "@/components/ui/Form";
 import { Notice } from "@/components/ui/Feedback";
@@ -195,13 +195,13 @@ const Schedule = styled.dl`
 const Ctas = styled.div`display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem;`;
 const FormSection = styled.section`
   display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 3.5rem; align-items: start; margin-top: 5rem;
-  h2 { font-size: 2.25rem; font-weight: 700; letter-spacing: -0.04em; }
+  h2 { ${typeSection} }
   ${({ theme }) => theme.media.tablet} { grid-template-columns: 1fr; gap: 2rem; }
 `;
 const Business = styled.div`
   margin: 1.5rem 0; padding: 1.5rem; border-radius: ${({ theme }) => theme.radii.xl};
-  background: ${({ theme }) => theme.colors.ink}; color: ${({ theme }) => theme.colors.onDark};
-  h3 { font-size: 1.125rem; font-weight: 700; color: ${({ theme }) => theme.colors.white}; }
+  background: ${({ theme }) => theme.colors.inkBg}; color: ${({ theme }) => theme.colors.onDark};
+  h3 { font-size: 1.125rem; font-weight: 700; color: ${({ theme }) => theme.colors.onPrimary}; }
   p { margin: 0.375rem 0 1rem; font-size: 0.9375rem; line-height: 1.5; }
 `;
 const Form = styled.form`

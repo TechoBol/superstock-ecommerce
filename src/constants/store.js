@@ -3,7 +3,7 @@
  * Son los mismos defaults del backend; nada de direcciones ni teléfonos de ejemplo.
  */
 export const STORE = {
-  name: "SuperStock",
+  name: "Rhinocons",
   whatsapp: null,
   whatsappUrl: null,
   email: null,

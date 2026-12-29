@@ -6,12 +6,12 @@ import { createJSONStorage, persist } from "zustand/middleware";
  * si cierras la pestaña se olvida, pero sobrevive a un recargo.
  */
 const initial = {
-  contact: { name: "", phone: "" },
+  contact: { name: "", phone: "", email: "" }, // email: solo invitados
   addressId: null,          // dirección guardada elegida
   newAddress: { street: "", zone: "", reference: "", alias: "", save: true },
-  slot: null,               // { date, from, to }
+  slot: null,               // ya no se usa: la hora de llegada la calcula el backend
   pickup: { name: "", ci: "" },
-  billingChoice: null,      // id de perfil guardado | "new" | "none"
+  billingChoice: null,      // id de perfil guardado | "new" (siempre con NIT/CI: no hay S/N)
   billing: { docType: "NIT", number: "", complement: "", name: "", email: "", save: true },
 };
 

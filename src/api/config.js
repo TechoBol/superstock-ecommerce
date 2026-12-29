@@ -20,16 +20,14 @@ const resolveApiUrl = (raw) => {
 export const API_URL = resolveApiUrl(import.meta.env.VITE_API_URL);
 
 /**
- * El catálogo, las sucursales, las categorías y la configuración salen SIEMPRE
- * del backend. Cuentas y pedidos todavía no tienen rutas en el backend
- * (fase 2): mientras tanto se guardan en el navegador (src/mocks, vacío, sin
- * datos de ejemplo).
- *   VITE_USE_MOCKS=true   → cuentas y pedidos en el navegador (por defecto)
- *   VITE_USE_MOCKS=false  → todo del backend
- *   VITE_USE_MOCKS=auth,account → solo esas áreas en el navegador
+ * Todo sale del backend. Para trabajar sin backend, VITE_USE_MOCKS guarda en
+ * el navegador las áreas indicadas (src/mocks, sin datos de ejemplo):
+ *   VITE_USE_MOCKS=false   → todo del backend (por defecto)
+ *   VITE_USE_MOCKS=orders  → solo los pedidos en el navegador
+ *   VITE_USE_MOCKS=true    → cuentas y pedidos en el navegador
  * Áreas: auth, account, orders.
  */
-const RAW = String(import.meta.env.VITE_USE_MOCKS ?? "true").trim().toLowerCase();
+const RAW = String(import.meta.env.VITE_USE_MOCKS ?? "false").trim().toLowerCase();
 const AREAS = new Set(RAW.split(",").map((s) => s.trim()).filter(Boolean));
 
 export const mocked = (area) => RAW === "true" || (RAW !== "false" && AREAS.has(area));

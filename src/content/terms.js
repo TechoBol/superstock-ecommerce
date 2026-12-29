@@ -1,6 +1,6 @@
 /* Texto generado a partir del diseño. Revisar con asesoría legal antes de publicar. */
 export const TERMS = {
-  "intro": "Las reglas para comprar en SuperStock, escritas de forma clara: qué puedes esperar de nosotros y qué necesitamos de ti.",
+  "intro": "Las reglas para comprar en Rhinocons, escritas de forma clara: qué puedes esperar de nosotros y qué necesitamos de ti.",
   "updated": "18 de diciembre de 2026",
   "summary": [
     "Los precios están en bolivianos e incluyen factura.",
@@ -14,7 +14,7 @@ export const TERMS = {
       "title": "Quiénes somos y aceptación",
       "blocks": [
         {
-          "p": "Este sitio lo administra SuperStock. Al crear una cuenta, agregar productos al carrito o hacer un pedido, aceptas estos términos. Si no estás de acuerdo con alguno, te pedimos no usar la tienda."
+          "p": "Este sitio lo administra Rhinocons. Al crear una cuenta, agregar productos al carrito o hacer un pedido, aceptas estos términos. Si no estás de acuerdo con alguno, te pedimos no usar la tienda."
         },
         {
           "p": "Estos términos se aplican junto con la [Política de privacidad](/privacidad) y la [Política de devoluciones y garantías](/devoluciones)."
@@ -77,7 +77,7 @@ export const TERMS = {
           "p": "Por ahora el único medio de pago en línea es el QR interbancario, que puedes pagar desde la app de cualquier banco de Bolivia. Cada QR es válido por 10 minutos; si vence, puedes generar uno nuevo sin perder tu carrito."
         },
         {
-          "p": "SuperStock no ve ni guarda los datos de tu cuenta bancaria: el pago lo procesa tu banco. Si el banco te descuenta el monto y el pedido no se confirma en 30 minutos, escríbenos con el comprobante y lo resolvemos ese mismo día."
+          "p": "Rhinocons no ve ni guarda los datos de tu cuenta bancaria: el pago lo procesa tu banco. Si el banco te descuenta el monto y el pedido no se confirma en 30 minutos, escríbenos con el comprobante y lo resolvemos ese mismo día."
         }
       ]
     },
@@ -91,7 +91,7 @@ export const TERMS = {
         {
           "ul": [
             "Revisa tus datos antes de pagar: una vez emitida, la factura solo puede anularse dentro de los plazos y condiciones que fija Impuestos Nacionales.",
-            "Si compras sin NIT, la factura se emite a nombre de “Sin nombre” (S/N)."
+            "La factura se emite siempre con tu NIT o CI: lo pedimos al comprar."
           ]
         }
       ]
@@ -153,7 +153,7 @@ export const TERMS = {
       "title": "Contenido del sitio",
       "blocks": [
         {
-          "p": "Los textos, fotos, logotipos y el diseño de este sitio pertenecen a SuperStock o a las marcas que distribuimos. No puedes copiarlos ni usarlos con fines comerciales sin nuestro permiso por escrito."
+          "p": "Los textos, fotos, logotipos y el diseño de este sitio pertenecen a Rhinocons o a las marcas que distribuimos. No puedes copiarlos ni usarlos con fines comerciales sin nuestro permiso por escrito."
         }
       ]
     },

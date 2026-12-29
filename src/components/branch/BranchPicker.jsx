@@ -1,13 +1,14 @@
 import { useState } from "react";
 import styled from "styled-components";
-import { LocateFixed, CircleCheck, Info } from "lucide-react";
+import { LocateFixed, CircleCheck, Info, Map as MapIcon } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { RadioCard } from "@/components/ui/Form";
 import { Spinner } from "@/components/ui/Feedback";
 import { useBranchStore } from "@/stores/branchStore";
 import { useStoreInfo } from "@/hooks/useStoreInfo";
 import { getNearestBranch } from "@/services/storeService";
-import { getPosition } from "@/utils/geo";
+import { canUseGps, getPosition } from "@/utils/geo";
+import { MapPickerPanel } from "@/components/map/MapPicker";
 import { formatBs } from "@/utils/format";
 import { distanceKm, costForDistance, costRangeLabel } from "@/utils/delivery";
 
@@ -25,15 +26,31 @@ export function BranchPicker({ onDone }) {
   );
   const [locating, setLocating] = useState(false);
   const [geoError, setGeoError] = useState("");
+  const [onMap, setOnMap] = useState(false);
+  const gps = canUseGps();
+
+  // Punto elegido (GPS o mapa) → sucursal más cercana, distancia y envío
+  const applyPoint = async ({ lat, lng }) => {
+    const result = await getNearestBranch(lat, lng);
+    setNearestResult({ ...result, coords: { lat, lng } });
+    setPicked(result.branch.id);
+  };
+  const confirmMap = async (c) => {
+    try {
+      await applyPoint(c);
+      setGeoError("");
+      setOnMap(false);
+    } catch {
+      setGeoError("No pudimos calcular la sucursal más cercana. Elige la sucursal en la lista.");
+      setOnMap(false);
+    }
+  };
 
   const locateMe = async () => {
     setLocating(true);
     setGeoError("");
     try {
-      const { lat, lng } = await getPosition();
-      const result = await getNearestBranch(lat, lng);
-      setNearestResult({ ...result, coords: { lat, lng } });
-      setPicked(result.branch.id);
+      await applyPoint(await getPosition());
     } catch (err) {
       setGeoError(
         err?.code === 1
@@ -57,13 +74,31 @@ export function BranchPicker({ onDone }) {
   const km = coords && branch?.latitude != null ? distanceKm(coords, { lat: branch.latitude, lng: branch.longitude }) : null;
   const cost = km != null ? costForDistance(km, store.shippingTiers) : null;
 
+  if (onMap) {
+    return (
+      <MapPickerPanel
+        title="¿Dónde estás?"
+        initial={nearest?.coords ?? store.coords}
+        confirmLabel="Buscar la sucursal más cercana"
+        showClose={false}
+        onConfirm={confirmMap}
+        onCancel={() => setOnMap(false)}
+      />
+    );
+  }
+
   return (
     <Box>
       <h2 id="sucursal-t">¿Desde qué sucursal compras?</h2>
       <p>Te mostramos el stock de esa sucursal, si te llega el envío y dónde retirar.</p>
 
-      <Button variant="soft" block onClick={locateMe} loading={locating}>
-        {!locating && <LocateFixed size={18} aria-hidden="true" />}Usar la sucursal más cercana a mí
+      {gps && (
+        <Button variant="soft" block onClick={locateMe} loading={locating}>
+          {!locating && <LocateFixed size={18} aria-hidden="true" />}Usar la sucursal más cercana a mí
+        </Button>
+      )}
+      <Button variant={gps ? "outline" : "soft"} block onClick={() => setOnMap(true)}>
+        <MapIcon size={18} aria-hidden="true" />{gps ? "Elegir mi ubicación en el mapa" : "Marcar mi ubicación en el mapa"}
       </Button>
       {geoError && <Error role="alert">{geoError}</Error>}
 

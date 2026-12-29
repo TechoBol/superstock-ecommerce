@@ -90,6 +90,8 @@ export const router = createBrowserRouter([
           { path: "recuperar", element: page(() => import("@/pages/auth/RecoverPage")) },
           { path: "recuperar/enviado", element: page(() => import("@/pages/auth/RecoverSentPage")) },
           { path: "recuperar/nueva", element: page(() => import("@/pages/auth/NewPasswordPage")) },
+          { path: "verificar-correo", element: page(() => import("@/pages/auth/VerifyEmailPage")) },
+          { path: "eliminar-cuenta", element: page(() => import("@/pages/auth/DeleteAccountPage")) },
         ],
       },
       {
@@ -99,9 +101,11 @@ export const router = createBrowserRouter([
             path: "checkout",
             element: <RequireCart />,
             children: [
-              { path: "entrega", element: page(() => import("@/pages/checkout/DeliveryPage")) },
-              { path: "facturacion", element: page(() => import("@/pages/checkout/BillingPage")) },
-              { path: "revisar", element: page(() => import("@/pages/checkout/ReviewPage")) },
+              { index: true, element: page(() => import("@/pages/checkout/CheckoutPage")) },
+              // Antes eran 3 pasos: los enlaces guardados siguen funcionando
+              { path: "entrega", element: <Navigate to="/checkout" replace /> },
+              { path: "facturacion", element: <Navigate to="/checkout" replace /> },
+              { path: "revisar", element: <Navigate to="/checkout" replace /> },
             ],
           },
           { path: "pago/:code", element: page(() => import("@/pages/payment/PaymentPage")) },
@@ -110,6 +114,8 @@ export const router = createBrowserRouter([
         ],
       },
       { path: "mantenimiento", element: page(() => import("@/pages/errors/MaintenancePage")) },
+      // Enlace del repartidor (WhatsApp, sin cuenta): confirmar la entrega con el PIN del cliente
+      { path: "entrega/:code", element: page(() => import("@/pages/delivery/CourierPage")) },
     ],
   },
 ]);

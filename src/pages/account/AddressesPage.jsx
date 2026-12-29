@@ -1,7 +1,8 @@
 import { useState } from "react";
 import styled from "styled-components";
 import { Home, Building2, MapPin, Plus } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { Button, LinkButton } from "@/components/ui/Button";
+import { DeliveryHint, MapPickerModal } from "@/components/map/MapPicker";
 import { Input, Field, FormGrid, CheckRow } from "@/components/ui/Form";
 import { EmptyState, PageLoader } from "@/components/ui/Feedback";
 import { AccountHeader, AccountCard } from "@/components/account/AccountHeader";
@@ -14,7 +15,7 @@ import { notify } from "@/stores/uiStore";
 import { useStoreInfo } from "@/hooks/useStoreInfo";
 import { isPhone } from "@/utils/validators";
 
-const EMPTY = { alias: "", street: "", zone: "", reference: "", receiver: "", phone: "", main: false };
+const EMPTY = { alias: "", street: "", zone: "", reference: "", receiver: "", phone: "", coords: null, main: false };
 const iconFor = (alias = "") => (/casa|hogar/i.test(alias) ? Home : /obra|taller|oficina|trabajo/i.test(alias) ? Building2 : MapPin);
 
 export default function AddressesPage() {
@@ -61,6 +62,7 @@ export default function AddressesPage() {
         >
           {a.street}, {a.zone}{a.reference ? ` · Ref.: ${a.reference}` : ""}
           {a.receiver && <><br />Recibe: {a.receiver}{a.phone ? ` · ${a.phone}` : ""}</>}
+          <br />{a.coords ? "Ubicación marcada en el mapa" : "Sin ubicación en el mapa: márcala para que el envío se calcule solo"}
         </SavedCard>
       ))}
 
@@ -83,6 +85,7 @@ function AddressForm({ initial, onSave, onCancel }) {
   const [f, setF] = useState(initial);
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value });
 
   const submit = async (e) => {
@@ -111,6 +114,21 @@ function AddressForm({ initial, onSave, onCancel }) {
         <Field label="¿Quién recibe?" optional>{(p) => <Input {...p} autoComplete="name" placeholder="Nombre y apellido" value={f.receiver} onChange={set("receiver")} />}</Field>
         <Field label="Celular de quien recibe" optional error={errors.phone}>{(p) => <Input {...p} type="tel" placeholder="+591 7XXXXXXX" value={f.phone} onChange={set("phone")} />}</Field>
       </FormGrid>
+      <MapRow>
+        <MapPin size={20} aria-hidden="true" />
+        <span>
+          {f.coords ? <><b>Ubicación marcada.</b> <DeliveryHint coords={f.coords} /></> : <>Marca la puerta en el mapa: así calculamos el envío sin pedirte la ubicación cada vez.</>}
+        </span>
+        <LinkButton onClick={() => setMapOpen(true)}>{f.coords ? "Cambiar en el mapa" : "Marcar en el mapa"}</LinkButton>
+      </MapRow>
+      <MapPickerModal
+        open={mapOpen}
+        onClose={() => setMapOpen(false)}
+        title={f.alias ? `¿Dónde queda "${f.alias}"?` : "¿Dónde queda esta dirección?"}
+        initial={f.coords ?? store.coords}
+        describe={(c) => <DeliveryHint coords={c} />}
+        onConfirm={(coords) => { setF((x) => ({ ...x, coords })); setMapOpen(false); }}
+      />
       <CheckRow><input type="checkbox" checked={f.main} onChange={set("main")} />Usar como dirección principal</CheckRow>
       <Buttons>
         <Button type="submit" loading={saving}>Guardar dirección</Button>
@@ -122,4 +140,12 @@ function AddressForm({ initial, onSave, onCancel }) {
 
 const FormCard = styled(AccountCard)`margin-top: 1.5rem; form { display: flex; flex-direction: column; gap: 1.125rem; }`;
 const Hint = styled.p`margin-top: -0.5rem; font-size: 0.875rem; color: ${({ theme }) => theme.colors.textSecondary};`;
+const MapRow = styled.div`
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem;
+  padding: 0.875rem 1.125rem;
+  border-radius: 1rem; background: ${({ theme }) => theme.colors.surfaceAlt};
+  font-size: 0.9375rem; line-height: 1.45;
+  > svg { flex-shrink: 0; color: ${({ theme }) => theme.colors.primary}; }
+  > span { flex: 1 1 14rem; min-width: 0; b { font-weight: 600; } }
+`;
 const Buttons = styled.div`display: flex; flex-wrap: wrap; gap: 0.75rem;`;

@@ -28,6 +28,23 @@ export async function updateProfile(changes) {
   return publicUser;
 }
 
+/** POST/DELETE /store/me/avatar */
+export async function setAvatar(blob) {
+  await sleep(300);
+  const user = db().users.find((u) => u.id === uid());
+  user.avatar = blob
+    ? await new Promise((resolve) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.readAsDataURL(blob);
+      })
+    : null;
+  user.avatarSource = blob ? "upload" : null;
+  save();
+  const { password: _password, ...publicUser } = user;
+  return publicUser;
+}
+
 /** PUT /store/me/password */
 export async function changePassword({ current, next }) {
   await sleep(400);

@@ -47,7 +47,7 @@ export default function ShippingPage() {
       <Highlights
         items={[
           { icon: Truck, title: `Envío a domicilio ${store.shippingLabel}`, text: `Según la distancia, hasta ${store.shippingRadiusKm} km de la sucursal.` },
-          { icon: Zap, title: "Llega hoy", text: `Si pagas antes de las ${store.cutoffHour}, de lunes a sábado.` },
+          { icon: Zap, title: "Hora estimada", text: "Te decimos cuándo llega según el horario de la sucursal y los pedidos en camino." },
           { icon: Store, title: "Retiro gratis", text: `Tu pedido listo en tienda en ${store.pickupReadyHours} horas.` },
         ]}
       />
@@ -55,25 +55,25 @@ export default function ShippingPage() {
       <Columns>
         <Article>
           <section>
-            <h2>Costo y plazos.</h2>
+            <h2>Costo del envío.</h2>
             <p>El costo es el mismo en todas las sucursales y depende de la distancia entre tu dirección y la sucursal desde la que compras.</p>
             <div className="table">
               <table>
-                <thead><tr><th scope="col">Distancia</th><th scope="col">Costo</th><th scope="col">Antes de {store.cutoffHour}</th><th scope="col">Después de {store.cutoffHour}</th></tr></thead>
+                <thead><tr><th scope="col">Distancia</th><th scope="col">Costo</th></tr></thead>
                 <tbody>
                   {tierRows(store.shippingTiers).map((t) => (
-                    <tr key={t.to}><td>{t.from ? `Más de ${t.from} km hasta ${t.to} km` : `Hasta ${t.to} km`}</td><td>{formatBs(t.cost)}</td><td>Hoy</td><td>Mañana</td></tr>
+                    <tr key={t.to}><td>{t.from ? `Más de ${t.from} km hasta ${t.to} km` : `Hasta ${t.to} km`}</td><td data-label="Costo">{formatBs(t.cost)}</td></tr>
                   ))}
-                  <tr><td>Retiro en tienda</td><td>Gratis</td><td>En {store.pickupReadyHours} horas</td><td>Al día siguiente desde las 8:30</td></tr>
+                  <tr><td>Retiro en tienda</td><td data-label="Costo">Gratis · listo en {store.pickupReadyHours} horas</td></tr>
                 </tbody>
               </table>
             </div>
-            <p>Domingos y feriados no hay entregas: los pedidos pagados esos días salen el siguiente día hábil.</p>
+            <p>Entregamos en el horario de atención de la sucursal: lo que se paga con la sucursal cerrada sale apenas abre.</p>
           </section>
           <section>
             <h2>Horarios de entrega</h2>
             <ul>
-              <li>Lunes a sábado, en dos franjas: 9:00 a 13:00 y 14:00 a 18:00.</li>
+              <li>Al pagar te decimos la hora aproximada de llegada. La calculamos con el horario de la sucursal y los pedidos que ya tiene en camino.</li>
               <li>Te avisamos por WhatsApp cuando el pedido sale y cuando el repartidor está cerca.</li>
               <li>Puedes seguir tu pedido desde <TextLink to={ROUTES.accountOrders}>Mis pedidos</TextLink>.</li>
             </ul>
@@ -128,7 +128,7 @@ const Head = styled.div`
 `;
 const Columns = styled.div`
   display: grid; grid-template-columns: minmax(0, 1fr); max-width: 50rem; gap: 3.5rem; align-items: start; margin-top: 1rem;
-  ${({ theme }) => theme.media.tablet} { grid-template-columns: 1fr; }
+  ${({ theme }) => theme.media.tablet} { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
 `;
 const Faq = styled.div`
   margin-top: 1rem;

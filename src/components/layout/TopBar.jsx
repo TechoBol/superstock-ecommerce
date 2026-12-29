@@ -26,7 +26,7 @@ const Bar = styled.div`
   justify-content: center;
   gap: 0.25rem 0.875rem;
   padding: 0.375rem 1rem;
-  background: ${({ theme }) => theme.colors.ink};
+  background: ${({ theme }) => theme.colors.inkBg};
   color: ${({ theme }) => theme.colors.onDarkStrong};
   font-size: 0.8125rem;
 `;
@@ -39,9 +39,9 @@ const ZoneLink = styled.button`
   padding: 0 0.75rem;
   border-radius: ${({ theme }) => theme.radii.pill};
   background: ${({ theme }) => theme.colors.onDarkGlass};
-  color: ${({ theme }) => theme.colors.white};
+  color: ${({ theme }) => theme.colors.onPrimary};
   font-weight: 600;
-  &:hover { color: ${({ theme }) => theme.colors.white}; background: rgba(238, 240, 229, 0.2); }
+  &:hover { color: ${({ theme }) => theme.colors.onPrimary}; background: ${({ theme }) => theme.colors.onDarkGlassHover}; }
 `;
 const Perks = styled.span`
   ${({ theme }) => theme.media.mobile} { display: none; }
